@@ -1,0 +1,8 @@
+description: "Typed dependency-injection keys with live and test values and task-local scoped resolution for Swift."
+topics:
+  - primitives
+  - dependency
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
