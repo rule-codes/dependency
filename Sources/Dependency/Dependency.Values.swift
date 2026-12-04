@@ -32,10 +32,16 @@ extension Dependency.Values {
 
 extension Dependency.Values {
 
-    public static func forTesting() -> Self {
+    /// Empty values in test context: each key resolves to its `testValue`.
+    public static var test: Self {
         var values = Self()
         values._isTestContext = true
         return values
+    }
+
+    @available(*, deprecated, message: "rewrite: test")
+    public static func forTesting() -> Self {
+        test
     }
 }
 

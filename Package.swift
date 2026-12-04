@@ -12,13 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Dependency", targets: ["Dependency"]),
-
-        .library(
-            name: "Dependency Foundation Integration",
-            targets: ["Dependency Foundation Integration"]
-        ),
-        .library(name: "Dependency Test Support", targets: ["Dependency Test Support"]),
+        .library(name: "Dependency", targets: ["Dependency"])
     ],
     dependencies: [
         .package(
@@ -35,26 +29,10 @@ let package = Package(
             ],
             path: "Sources/Dependency"
         ),
-
-        .target(
-            name: "Dependency Foundation Integration",
-            dependencies: [
-                .target(name: "Dependency")
-            ],
-            path: "Sources/Dependency Foundation Integration"
-        ),
-        .target(
-            name: "Dependency Test Support",
-            dependencies: [
-                .target(name: "Dependency")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Dependency Tests",
             dependencies: [
-                .target(name: "Dependency"),
-                .target(name: "Dependency Test Support"),
+                .target(name: "Dependency")
             ],
             path: "Tests/Dependency Tests"
         ),

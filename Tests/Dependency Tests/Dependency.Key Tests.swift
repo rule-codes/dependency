@@ -12,9 +12,9 @@ extension `Dependency Tests` {
 
         enum Default: Dependency.Key {}
 
-        enum Aliased: __DependencyKey {}
+        enum Third: Dependency.Key {}
 
-        static func read<K: __DependencyKey>(
+        static func read<K: Dependency.Key>(
             _ key: K.Type,
             from values: Dependency.Values
         ) -> K.Value
@@ -40,8 +40,8 @@ extension `Dependency Tests`.`Keys distinguish dependencies`.Default {
     static var liveValue: String { "default" }
 }
 
-extension `Dependency Tests`.`Keys distinguish dependencies`.Aliased {
-    static var liveValue: String { "aliased" }
+extension `Dependency Tests`.`Keys distinguish dependencies`.Third {
+    static var liveValue: String { "third" }
 }
 
 extension `Dependency Tests`.`Keys distinguish dependencies` {
@@ -59,7 +59,7 @@ extension `Dependency Tests`.`Keys distinguish dependencies` {
 
     @Test
     func `Each key selects its own test default`() {
-        let values = Dependency.Values.forTesting()
+        let values = Dependency.Values.test
 
         #expect(values[Self.First.self] == 101)
         #expect(values[Self.Second.self] == 102)
@@ -68,21 +68,21 @@ extension `Dependency Tests`.`Keys distinguish dependencies` {
     @Test
     func `Keys without a test default fall back to their live value`() {
         let live = Dependency.Values()
-        let testing = Dependency.Values.forTesting()
+        let testing = Dependency.Values.test
 
         #expect(live[Self.Default.self] == "default")
         #expect(testing[Self.Default.self] == live[Self.Default.self])
     }
 
     @Test
-    func `Both key spellings share storage and inherit the Witness marker`() {
+    func `Keys inherit the Witness marker and read their own storage`() {
         Self.acceptMarker(Self.First.self)
-        Self.acceptMarker(Self.Aliased.self)
+        Self.acceptMarker(Self.Third.self)
         var values = Dependency.Values()
         values[Self.First.self] = 42
-        values[Self.Aliased.self] = "override"
+        values[Self.Third.self] = "override"
 
         #expect(Self.read(Self.First.self, from: values) == 42)
-        #expect(Self.read(Self.Aliased.self, from: values) == "override")
+        #expect(Self.read(Self.Third.self, from: values) == "override")
     }
 }

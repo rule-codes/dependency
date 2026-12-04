@@ -38,6 +38,8 @@ extension `Dependency Tests` {
         }
 
         static func snapshotAfterYield() async -> Snapshot {
+            // swift-linter:disable:next task sleep
+            // REASON: the test needs a suspension point, not the end of other work: it checks that the bindings of the scope survive a suspension.
             await Task.yield()
             return snapshot()
         }
@@ -179,6 +181,8 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
                     values[Self.Number.self] = 2
                     values.isTestContext = true
                 } operation: { () async throws(Self.Failure) -> Int in
+                    // swift-linter:disable:next task sleep
+                    // REASON: the test needs a suspension point, not the end of other work: it checks that the bindings of the scope survive a suspension.
                     await Task.yield()
                     #expect(
                         Self.snapshot() == Self.Snapshot(number: 2, text: "test", testing: true)
@@ -243,7 +247,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
                 of: Self.Snapshot.self,
                 returning: [Self.Snapshot].self
             ) { group in
-                for number in 1...8 {
+                (1...8).forEach { number in
                     group.addTask {
                         await Dependency.Scope.with { values in
                             values[Self.Number.self] = number
@@ -251,6 +255,8 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
                         } operation: {
                             await rendezvous.arrive()
                             let first = Self.snapshot()
+                            // swift-linter:disable:next task sleep
+                            // REASON: the test needs a suspension point, not the end of other work: it checks that the bindings of the scope survive a suspension.
                             await Task.yield()
                             #expect(Self.snapshot() == first)
                             return first

@@ -47,7 +47,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
     @Test
     func `Empty values use live defaults and the testing factory uses test defaults`() {
         let live = Dependency.Values()
-        let testing = Dependency.Values.forTesting()
+        let testing = Dependency.Values.test
 
         #expect(!live.isTestContext)
         #expect(live[Self.Number.self] == 42)
@@ -107,7 +107,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test
     func `A retained snapshot preserves values after the original changes`() {
-        var original = Dependency.Values.forTesting()
+        var original = Dependency.Values.test
         original[Self.Number.self] = 7
         let snapshot = original
 
@@ -152,7 +152,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test
     func `Merging takes the other's context`() {
-        let merged = Dependency.Values().merging(.forTesting())
+        let merged = Dependency.Values().merging(.test)
         #expect(merged.isTestContext)
         #expect(merged[Number.self] == 999)
     }
