@@ -1,6 +1,6 @@
 # dependency
 
-Use this package when code reads a value by key from whatever is bound in the current task, with a live, a preview and a test value per key and overrides for one operation. Declare a dependency with `Dependency.Key` (a `liveValue`, and optionally `previewValue` and `testValue`), or with `Dependency.Key.Test` when it has no live value. Hold bindings in `Dependency.Values` and bind them, with a mode, for an operation with `Dependency.Scope.with(mode:_:operation:)`. Read with `Dependency.Scope[Key.self]`. `Dependency.Preparation` binds values once for a whole task tree. A dependency described as a struct of closures is generated with `@Witness` from the sibling package witness. When you need a property wrapper, use the swift-dependencies package.
+Use this package when code reads a value by key from whatever is bound in the current task, with a live, a preview and a test value per key and overrides for one operation. Declare a dependency with `Dependency.Key` (a `liveValue`, and optionally `previewValue` and `testValue`), or with `Dependency.Key.Test` when it has no live value. Hold bindings in `Dependency.Values` and bind them, with a mode, for an operation with `Dependency.Scope.with(mode:_:operation:)`. Read with `Dependency.Scope[Key.self]`. `Dependency.Preparation` binds values once for a whole task tree. A dependency described as a struct of closures is generated with `@Interface` from the sibling package interface. When you need a property wrapper, use the swift-dependencies package.
 
 ## Laws
 
