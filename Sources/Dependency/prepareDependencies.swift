@@ -1,0 +1,35 @@
+internal import Synchronization
+
+nonisolated(nonsending)
+    // swift-linter:disable:next compound identifier
+    // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
+    public func prepareDependencies<T, E: Swift.Error>(
+        _ configure: (__Dependency.Preparation.Store) -> Void,
+        operation: nonisolated(nonsending) () async throws(E) -> T
+    ) async throws(E) -> T
+{
+    try await __Dependency.Preparation.with(configure, operation: operation)
+}
+
+// swift-linter:disable:next compound identifier
+// REASON: swift-dependencies' name for this entry point; this package mirrors that API.
+public func prepareDependencies<T, E: Swift.Error>(
+    _ configure: (__Dependency.Preparation.Store) -> Void,
+    operation: () throws(E) -> T
+) throws(E) -> T {
+    try __Dependency.Preparation.with(configure, operation: operation)
+}
+
+// swift-linter:disable:next compound identifier
+// REASON: swift-dependencies' name for this entry point; this package mirrors that API.
+public func prepareDependencies<R, E: Swift.Error>(
+    _ update: (inout __DependencyValues) throws(E) -> R
+) throws(E) -> R {
+    let root = __DependencyContext.root
+    var values = root.values.withLock { $0 } ?? __Dependency.Values()
+    let result = try update(&values)
+    root.values.withLock { prepared in
+        prepared = (prepared ?? __Dependency.Values()).merging(values)
+    }
+    return result
+}

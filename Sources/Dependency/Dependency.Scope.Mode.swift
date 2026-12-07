@@ -1,4 +1,4 @@
-extension Dependency.Scope {
+extension __Dependency.Scope {
 
     public enum Mode: Sendable, Equatable {
 

@@ -2,7 +2,7 @@ import Testing
 
 @testable import Dependency
 
-extension Dependency.Scope {
+extension __Dependency.Scope {
     @Suite
     struct Test {
         @Suite struct Unit {}
@@ -12,7 +12,7 @@ extension Dependency.Scope {
     }
 }
 
-extension Dependency.Scope.Test.Unit {
+extension __Dependency.Scope.Test.Unit {
     @Test
     func `Context scoped override`() async throws {
 
@@ -83,11 +83,11 @@ extension Dependency.Scope.Test.Unit {
 
     @Test
     func `Resolution stack accepts a noncopyable nonescapable witness value`() {
-        let result = Dependency.Resolution.Stack.push(
+        let result = __Dependency.Resolution.Stack.push(
             Fixture.Scoped.Provider.self,
             mode: .live
         ) {
-            .success(Dependency.Resolution.Stack.current)
+            .success(__Dependency.Resolution.Stack.current)
         }
 
         switch result {
@@ -120,7 +120,7 @@ extension Dependency.Scope.Test.Unit {
     }
 }
 
-extension Dependency.Scope.Test.`Edge Case` {
+extension __Dependency.Scope.Test.`Edge Case` {
     @Test
     func `Nested scopes override correctly`() async throws {
         try await Dependency.Scope.with { values in
@@ -176,7 +176,7 @@ extension Dependency.Scope.Test.`Edge Case` {
     }
 }
 
-extension Dependency.Scope.Test.Unit {
+extension __Dependency.Scope.Test.Unit {
     @Test
     func `Values read through current respect test mode`() async throws {
         try await Dependency.Scope.with(mode: .test) {
@@ -239,7 +239,7 @@ extension Dependency.Scope.Test.Unit {
     }
 }
 
-extension Dependency.Scope {
+extension __Dependency.Scope {
     protocol Identified: ~Copyable, ~Escapable {
         var id: Int { get }
     }
@@ -250,9 +250,9 @@ extension Dependency.Scope {
     }
 }
 
-extension Fixture.Unique: Dependency.Scope.Identified {}
+extension Fixture.Unique: __Dependency.Scope.Identified {}
 
-extension Dependency.Scope.Test.Integration {
+extension __Dependency.Scope.Test.Integration {
     @Test
     func `Synchronous with operation works`() throws {
         let result = Dependency.Scope.with { values in
@@ -367,7 +367,7 @@ extension Dependency.Scope.Test.Integration {
     }
 }
 
-extension Dependency.Scope.Test.Performance {
+extension __Dependency.Scope.Test.Performance {
     @Test
     func `Scoped override overhead`() {
 

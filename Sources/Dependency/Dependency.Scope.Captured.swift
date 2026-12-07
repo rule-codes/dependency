@@ -1,23 +1,23 @@
-extension Dependency.Scope {
+extension __Dependency.Scope {
 
     public final class Captured: Sendable {
 
-        public let values: Dependency.Values
+        public let values: __Dependency.Values
 
         @inlinable
         public init() {
-            self.values = Dependency.Scope.current
+            self.values = __Dependency.Scope.current
         }
     }
 }
 
-extension Dependency.Scope.Captured {
+extension __Dependency.Scope.Captured {
 
     @inlinable
     public func run<R, E: Swift.Error>(
         _ operation: () throws(E) -> R
     ) throws(E) -> R {
-        try Dependency.Scope.with(
+        try __Dependency.Scope.with(
             { values in
                 let mode = values._mode
                 values = self.values
@@ -33,7 +33,7 @@ extension Dependency.Scope.Captured {
             _ operation: nonisolated(nonsending) () async throws(E) -> R
         ) async throws(E) -> R
     {
-        try await Dependency.Scope.with(
+        try await __Dependency.Scope.with(
             { values in
                 let mode = values._mode
                 values = self.values

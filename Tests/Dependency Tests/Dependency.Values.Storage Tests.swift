@@ -2,7 +2,7 @@ import Testing
 
 @testable import Dependency
 
-extension Dependency.Values {
+extension __Dependency.Values {
     @Suite
     struct Test {
         @Suite struct Unit {}
@@ -12,10 +12,10 @@ extension Dependency.Values {
     }
 }
 
-extension Dependency.Values.Test.Unit {
+extension __Dependency.Values.Test.Unit {
     @Test
     func `Values container stores and retrieves witnesses`() async throws {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         let initial = values[Fixture.API.self]
         let initialResult = try await initial.fetch(id: 1)
@@ -51,7 +51,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `Default init creates live context`() async throws {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         let api = values[Fixture.API.self]
         let result = try await api.fetch(id: 1)
@@ -60,7 +60,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `withValue resolves liveValue by default`() {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         values.withValue(for: Fixture.Unique.Provider.self, mode: .live) { value in
             #expect(value.id == 1)
@@ -69,7 +69,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `withValue resolves testValue in test mode`() {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         values.withValue(for: Fixture.Unique.Provider.self, mode: .test) { value in
             #expect(value.id == 99)
@@ -78,7 +78,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `withValue resolves previewValue in preview mode`() {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         values.withValue(for: Fixture.Unique.Provider.self, mode: .preview) { value in
             #expect(value.id == 50)
@@ -87,7 +87,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `withValue returns closure result`() {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         let doubled = values.withValue(for: Fixture.Unique.Provider.self, mode: .live) { value in
             value.id * 2
@@ -97,7 +97,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `set stores noncopyable value`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 42))
 
@@ -108,7 +108,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `set overrides default for all modes`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 42))
 
         values.withValue(for: Fixture.Unique.Provider.self, mode: .live) { value in
@@ -124,7 +124,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `Copyable subscript get still works`() async throws {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
         let api = values[Fixture.API.self]
         let result = try await api.fetch(id: 1)
         #expect(result == "Live result for 1")
@@ -132,7 +132,7 @@ extension Dependency.Values.Test.Unit {
 
     @Test
     func `Copyable subscript set still works`() async throws {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         values[Fixture.API.self] = Fixture.API(
             fetch: { id in "Custom \(id)" },
             update: { _, _ in }
@@ -193,10 +193,10 @@ extension Dependency.Values.Test.Unit {
     }
 }
 
-extension Dependency.Values.Test.`Edge Case` {
+extension __Dependency.Values.Test.`Edge Case` {
     @Test
     func `Overwriting a value replaces it`() async throws {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         values[Fixture.API.self] = Fixture.API(
             fetch: { _ in "First" },
@@ -215,7 +215,7 @@ extension Dependency.Values.Test.`Edge Case` {
 
     @Test
     func `Multiple different keys are independent`() async throws {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         values[Fixture.API.self] = Fixture.API(
             fetch: { _ in "Custom Fixture.API" },
@@ -229,7 +229,7 @@ extension Dependency.Values.Test.`Edge Case` {
 
     @Test
     func `set replaces previously stored noncopyable value`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 1))
         values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 2))
@@ -241,7 +241,7 @@ extension Dependency.Values.Test.`Edge Case` {
 
     @Test
     func `Multiple noncopyable keys are independent`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 42))
         values.set(Fixture.Unique.Token.self, Fixture.Unique(id: 84))
@@ -259,7 +259,7 @@ extension Dependency.Values.Test.`Edge Case` {
         let store = Dependency.Preparation.Store()
         store.set(Fixture.Unique.Provider.self, value: Fixture.Unique(id: 77))
 
-        var values = Dependency.Values(preparedStore: store)
+        var values = __DependencyValues(preparedStore: store)
 
         values.withValue(for: Fixture.Unique.Provider.self, mode: .live) { value in
             #expect(value.id == 77)
@@ -273,7 +273,7 @@ extension Dependency.Values.Test.`Edge Case` {
 
     @Test
     func `withValue works with Copyable values too`() {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         let result = values.withValue(for: Fixture.API.self, mode: .live) { _ in
             true
@@ -283,10 +283,10 @@ extension Dependency.Values.Test.`Edge Case` {
 
     @Test
     func `Merging preserves noncopyable values from both containers`() {
-        var a = Dependency.Values()
+        var a = __DependencyValues()
         a.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 10))
 
-        var b = Dependency.Values()
+        var b = __DependencyValues()
         b.set(Fixture.Unique.Token.self, Fixture.Unique(id: 20))
 
         let merged = a.merging(b)
@@ -301,10 +301,10 @@ extension Dependency.Values.Test.`Edge Case` {
 
     @Test
     func `Merging with overlap uses latter container`() {
-        var a = Dependency.Values()
+        var a = __DependencyValues()
         a.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 10))
 
-        var b = Dependency.Values()
+        var b = __DependencyValues()
         b.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 20))
 
         let merged = a.merging(b)
@@ -315,10 +315,10 @@ extension Dependency.Values.Test.`Edge Case` {
     }
 }
 
-extension Dependency.Values.Test.Performance {
+extension __Dependency.Values.Test.Performance {
     @Test
     func `Subscript access`() async throws {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         for _ in 0..<100 {
             _ = values[Fixture.API.self]
@@ -331,7 +331,7 @@ extension Dependency.Values.Test.Performance {
 
     @Test
     func `Subscript write`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         let api = Fixture.API(
             fetch: { _ in "Test" },
             update: { _, _ in }
@@ -348,7 +348,7 @@ extension Dependency.Values.Test.Performance {
 
     @Test
     func `withValue access`() {
-        let values = Dependency.Values()
+        let values = __DependencyValues()
 
         for _ in 0..<100 {
             values.withValue(for: Fixture.Unique.Provider.self, mode: .live) { _ in }
@@ -361,7 +361,7 @@ extension Dependency.Values.Test.Performance {
 
     @Test
     func `set noncopyable value`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
 
         for _ in 0..<100 {
             values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 1))

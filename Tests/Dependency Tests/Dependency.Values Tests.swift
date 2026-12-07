@@ -46,8 +46,8 @@ extension `Dependency Tests`.`Values preserve explicit overrides`.Numbers {
 extension `Dependency Tests`.`Values preserve explicit overrides` {
     @Test
     func `Empty values use live defaults and the testing factory uses test defaults`() {
-        let live = Dependency.Values()
-        let testing = Dependency.Values.test
+        let live = __DependencyValues()
+        let testing = __DependencyValues.test
 
         #expect(!live.isTestContext)
         #expect(live[Self.Number.self] == 42)
@@ -59,7 +59,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test
     func `Changing context changes defaults while retaining explicit overrides`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         values[Self.Number.self] = 7
         values.isTestContext = true
 
@@ -74,7 +74,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test(arguments: [false, true])
     func `An explicit nil overrides a nonnil default in either context`(_ testing: Bool) {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         values.isTestContext = testing
         #expect(values[Self.OptionalNumber.self] == (testing ? 999 : 42))
 
@@ -89,7 +89,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test
     func `Copies keep independent stored collections and context flags`() {
-        var original = Dependency.Values()
+        var original = __DependencyValues()
         original[Self.Numbers.self] = [1, 2]
         var copy = original
 
@@ -107,7 +107,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test
     func `A retained snapshot preserves values after the original changes`() {
-        var original = Dependency.Values.test
+        var original = __DependencyValues.test
         original[Self.Number.self] = 7
         let snapshot = original
 
@@ -123,7 +123,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
     @Test
     func `Copying values preserves an explicitly stored reference identity`() {
         let client = Self.Client(42)
-        var original = Dependency.Values()
+        var original = __DependencyValues()
         original[Self.Service.self] = client
         var copy = original
 
@@ -140,10 +140,10 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 extension `Dependency Tests`.`Values preserve explicit overrides` {
     @Test
     func `Merging keeps the values only the receiver set and lets the other's win`() {
-        var base = Dependency.Values()
+        var base = __DependencyValues()
         base[Number.self] = 1
         base[Text.self] = "base"
-        var other = Dependency.Values()
+        var other = __DependencyValues()
         other[Text.self] = "other"
         let merged = base.merging(other)
         #expect(merged[Number.self] == 1)
@@ -152,7 +152,7 @@ extension `Dependency Tests`.`Values preserve explicit overrides` {
 
     @Test
     func `Merging takes the other's context`() {
-        let merged = Dependency.Values().merging(.test)
+        let merged = __DependencyValues().merging(.test)
         #expect(merged.isTestContext)
         #expect(merged[Number.self] == 999)
     }

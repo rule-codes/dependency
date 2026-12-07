@@ -1,22 +1,22 @@
 import Synchronization
 
-extension Dependency {
+extension __Dependency {
 
     internal enum Diagnostics {}
 }
 
-extension Dependency.Diagnostics {
+extension __Dependency.Diagnostics {
 
     private static let reported = Mutex<Set<ObjectIdentifier>>([])
 
-    static func testDefaultServedInLive<K: Dependency.Key.Test>(_ key: K.Type)
+    static func testDefaultServedInLive<K: __Dependency.Key.Test>(_ key: K.Type)
     where K.Value: Copyable & Escapable {
         let message = """
             [dependency] Test default served in live mode: key '\(K.self)' \
-            (value: \(K.Value.self)) conforms only to Dependency.Key.Test and was \
+            (value: \(K.Value.self)) conforms only to __Dependency.Key.Test and was \
             resolved in live mode with no override or prepared value, so its \
             testValue stands in for the live behavior. Set the value where the \
-            program starts, or give the key a Dependency.Key conformance with a liveValue.
+            program starts, or give the key a __Dependency.Key conformance with a liveValue.
             """
         #if DEBUG
             // swift-linter:disable:next fatal error outside tests

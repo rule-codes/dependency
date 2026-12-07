@@ -1,16 +1,16 @@
-extension Dependency.Scope {
+extension __Dependency.Scope {
 
     public struct Escaped: Sendable {
         @usableFromInline
-        internal let values: Dependency.Values
+        internal let values: __Dependency.Values
 
         @usableFromInline
         internal let mode: Mode
 
         @usableFromInline
         internal init() {
-            self.values = Dependency.Scope.current
-            self.mode = Dependency.Scope.mode
+            self.values = __Dependency.Scope.current
+            self.mode = __Dependency.Scope.mode
         }
     }
 
@@ -29,13 +29,13 @@ extension Dependency.Scope {
     }
 }
 
-extension Dependency.Scope.Escaped {
+extension __Dependency.Scope.Escaped {
 
     @inlinable
     public func yield<R, E: Swift.Error>(
         _ operation: () throws(E) -> R
     ) throws(E) -> R {
-        try Dependency.Scope.with(mode: mode, { $0 = values }, operation: operation)
+        try __Dependency.Scope.with(mode: mode, { $0 = values }, operation: operation)
     }
 
     @inlinable
@@ -44,6 +44,6 @@ extension Dependency.Scope.Escaped {
             _ operation: nonisolated(nonsending) () async throws(E) -> R
         ) async throws(E) -> R
     {
-        try await Dependency.Scope.with(mode: mode, { $0 = values }, operation: operation)
+        try await __Dependency.Scope.with(mode: mode, { $0 = values }, operation: operation)
     }
 }

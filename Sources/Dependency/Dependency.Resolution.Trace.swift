@@ -1,13 +1,13 @@
-extension Dependency.Resolution {
+extension __Dependency.Resolution {
 
     public struct Trace: Sendable, Equatable {
 
         public let stack: [ObjectIdentifier]
 
-        public let mode: Dependency.Scope.Mode
+        public let mode: __Dependency.Scope.Mode
 
         @inlinable
-        public init(stack: [ObjectIdentifier], mode: Dependency.Scope.Mode) {
+        public init(stack: [ObjectIdentifier], mode: __Dependency.Scope.Mode) {
             self.stack = stack
             self.mode = mode
         }

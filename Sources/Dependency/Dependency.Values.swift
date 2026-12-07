@@ -1,6 +1,6 @@
 public import Ownership
 
-extension Dependency {
+extension __Dependency {
 
     public struct Values: Sendable {
 
@@ -8,10 +8,10 @@ extension Dependency {
         internal var _storage: _Storage
 
         @usableFromInline
-        internal var _preparedRef: Dependency.Preparation.Store?
+        internal var _preparedRef: __Dependency.Preparation.Store?
 
         @usableFromInline
-        internal var _mode: Dependency.Scope.Mode?
+        internal var _mode: __Dependency.Scope.Mode?
 
         @inlinable
         public init() {
@@ -21,7 +21,7 @@ extension Dependency {
         }
 
         @usableFromInline
-        internal init(preparedStore: Dependency.Preparation.Store?) {
+        internal init(preparedStore: __Dependency.Preparation.Store?) {
             self._storage = _Storage()
             self._preparedRef = preparedStore
             self._mode = nil
@@ -29,7 +29,7 @@ extension Dependency {
     }
 }
 
-extension Dependency.Values {
+extension __Dependency.Values {
 
     @inlinable
     package mutating func _ensureUnique() {
@@ -45,8 +45,18 @@ extension Dependency.Values {
         }
     }
 
+    /// The value these values hold for the key, when one was set.
     @usableFromInline
-    internal func value<K: Dependency.Key>(for key: K.Type, mode: Dependency.Scope.Mode) -> K.Value
+    internal func stored<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
+    where K.Value: Copyable & Escapable {
+        guard let ptr = unsafe _storage.dict[ObjectIdentifier(K.self)] else { return nil }
+        return unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
+            .takeUnretainedValue()
+            .value
+    }
+
+    @usableFromInline
+    internal func value<K: __Dependency.Key>(for key: K.Type, mode: __Dependency.Scope.Mode) -> K.Value
     where K.Value: Copyable & Escapable {
         let id = ObjectIdentifier(K.self)
 
@@ -73,7 +83,7 @@ extension Dependency.Values {
     }
 
     @usableFromInline
-    internal func value<K: Dependency.Key.Test>(for key: K.Type, mode: Dependency.Scope.Mode) -> K.Value
+    internal func value<K: __Dependency.Key.Test>(for key: K.Type, mode: __Dependency.Scope.Mode) -> K.Value
     where K.Value: Copyable & Escapable {
         let id = ObjectIdentifier(K.self)
 
@@ -90,7 +100,7 @@ extension Dependency.Values {
         switch mode {
         case .live:
 
-            Dependency.Diagnostics.testDefaultServedInLive(K.self)
+            __Dependency.Diagnostics.testDefaultServedInLive(K.self)
             return K.testValue
 
         case .test:
@@ -102,9 +112,9 @@ extension Dependency.Values {
     }
 
     @usableFromInline
-    internal func withValue<K: Dependency.Key, R>(
+    internal func withValue<K: __Dependency.Key, R>(
         for key: K.Type,
-        mode: Dependency.Scope.Mode,
+        mode: __Dependency.Scope.Mode,
         _ body: (borrowing K.Value) -> R
     ) -> R where K.Value: ~Copyable & Escapable {
         let id = ObjectIdentifier(K.self)
@@ -129,9 +139,9 @@ extension Dependency.Values {
     }
 
     @usableFromInline
-    internal func withDefaultValue<K: Dependency.Key, R>(
+    internal func withDefaultValue<K: __Dependency.Key, R>(
         for key: K.Type,
-        mode: Dependency.Scope.Mode,
+        mode: __Dependency.Scope.Mode,
         _ body: (borrowing K.Value) -> R
     ) -> R where K.Value: ~Copyable & ~Escapable {
         switch mode {
@@ -142,10 +152,11 @@ extension Dependency.Values {
     }
 
     @inlinable
-    public subscript<K: Dependency.Key>(key: K.Type) -> K.Value
+    public subscript<K: __Dependency.Key>(key: K.Type) -> K.Value
     where K.Value: Copyable & Escapable {
         get {
-            value(for: key, mode: _mode ?? .live)
+            if let stored = stored(key) { return stored }
+            return _scope { __Dependency.Scope[key] }
         }
         set {
             _ensureUnique()
@@ -162,10 +173,11 @@ extension Dependency.Values {
     }
 
     @inlinable
-    public subscript<K: Dependency.Key.Test>(key: K.Type) -> K.Value
+    public subscript<K: __Dependency.Key.Test>(key: K.Type) -> K.Value
     where K.Value: Copyable & Escapable {
         get {
-            value(for: key, mode: _mode == .preview ? .preview : .test)
+            if let stored = stored(key) { return stored }
+            return _scope { __Dependency.Scope[key] }
         }
         set {
             _ensureUnique()
@@ -181,7 +193,7 @@ extension Dependency.Values {
         }
     }
 
-    public mutating func set<K: Dependency.Key>(_ key: K.Type, _ value: consuming K.Value)
+    public mutating func set<K: __Dependency.Key>(_ key: K.Type, _ value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
         _ensureUnique()
         let id = ObjectIdentifier(K.self)
@@ -196,8 +208,8 @@ extension Dependency.Values {
     }
 
     @safe
-    public func merging(_ other: Dependency.Values) -> Dependency.Values {
-        var result = Dependency.Values()
+    public func merging(_ other: __Dependency.Values) -> __Dependency.Values {
+        var result = __Dependency.Values()
 
         result._preparedRef = other._preparedRef ?? self._preparedRef
         result._mode = other._mode ?? self._mode
@@ -209,10 +221,10 @@ extension Dependency.Values {
     }
 }
 
-extension Dependency.Values {
+extension __Dependency.Values {
 
     /// The mode these values resolve keys in when no scope sets one.
-    public var mode: Dependency.Scope.Mode? {
+    public var mode: __Dependency.Scope.Mode? {
         get { _mode }
         set { _mode = newValue }
     }

@@ -1,9 +1,9 @@
-extension Dependency {
+extension __Dependency {
 
     public enum Preparation {}
 }
 
-extension Dependency.Preparation {
+extension __Dependency.Preparation {
 
     @TaskLocal
     internal static var store: Store?
@@ -13,7 +13,7 @@ extension Dependency.Preparation {
     }
 }
 
-extension Dependency.Preparation {
+extension __Dependency.Preparation {
 
     nonisolated(nonsending)
         public static func with<T, E: Swift.Error>(

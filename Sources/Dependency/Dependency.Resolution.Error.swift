@@ -1,4 +1,4 @@
-extension Dependency.Resolution {
+extension __Dependency.Resolution {
 
     public enum Error: Swift.Error, Sendable, Equatable {
 

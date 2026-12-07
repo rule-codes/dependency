@@ -1,4 +1,4 @@
-extension Dependency.Resolution {
+extension __Dependency.Resolution {
 
     public struct Stack: Sendable {
 
@@ -12,22 +12,22 @@ extension Dependency.Resolution {
     }
 }
 
-extension Dependency.Resolution.Stack {
+extension __Dependency.Resolution.Stack {
 
     @TaskLocal
-    public static var current: Dependency.Resolution.Stack = Self()
+    public static var current: __Dependency.Resolution.Stack = Self()
 
     @inlinable
-    public static func push<K: Dependency.Key, T>(
+    public static func push<K: __Dependency.Key, T>(
         _ key: K.Type,
-        mode: Dependency.Scope.Mode,
-        operation: () -> Result<T, Dependency.Resolution.Error>
-    ) -> Result<T, Dependency.Resolution.Error> where K.Value: ~Copyable & ~Escapable {
+        mode: __Dependency.Scope.Mode,
+        operation: () -> Result<T, __Dependency.Resolution.Error>
+    ) -> Result<T, __Dependency.Resolution.Error> where K.Value: ~Copyable & ~Escapable {
         let id = ObjectIdentifier(key)
         var stack = current
 
         if stack.keys.contains(id) {
-            let trace = Dependency.Resolution.Trace(stack: stack.keys + [id], mode: mode)
+            let trace = __Dependency.Resolution.Trace(stack: stack.keys + [id], mode: mode)
             return .failure(.cycle(trace: trace))
         }
 
@@ -39,17 +39,17 @@ extension Dependency.Resolution.Stack {
 
     @inlinable
     nonisolated(nonsending)
-        public static func push<K: Dependency.Key, T>(
+        public static func push<K: __Dependency.Key, T>(
             _ key: K.Type,
-            mode: Dependency.Scope.Mode,
-            operation: nonisolated(nonsending) () async -> Result<T, Dependency.Resolution.Error>
-        ) async -> Result<T, Dependency.Resolution.Error>
+            mode: __Dependency.Scope.Mode,
+            operation: nonisolated(nonsending) () async -> Result<T, __Dependency.Resolution.Error>
+        ) async -> Result<T, __Dependency.Resolution.Error>
     where K.Value: ~Copyable & ~Escapable {
         let id = ObjectIdentifier(key)
         var stack = current
 
         if stack.keys.contains(id) {
-            let trace = Dependency.Resolution.Trace(stack: stack.keys + [id], mode: mode)
+            let trace = __Dependency.Resolution.Trace(stack: stack.keys + [id], mode: mode)
             return .failure(.cycle(trace: trace))
         }
 

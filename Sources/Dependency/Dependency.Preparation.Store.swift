@@ -1,7 +1,7 @@
 internal import Ownership
 import Synchronization
 
-extension Dependency.Preparation {
+extension __Dependency.Preparation {
 
     @safe
     public final class Store: Sendable {
@@ -23,9 +23,9 @@ extension Dependency.Preparation {
     }
 }
 
-extension Dependency.Preparation.Store {
+extension __Dependency.Preparation.Store {
 
-    public func get<K: Dependency.Key.Test>(_ key: K.Type) -> K.Value?
+    public func get<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
         unsafe storage.withLock { storage in
             let id = ObjectIdentifier(K.self)
@@ -38,7 +38,7 @@ extension Dependency.Preparation.Store {
         }
     }
 
-    public func peek<K: Dependency.Key.Test, R>(
+    public func peek<K: __Dependency.Key.Test, R>(
         _ key: K.Type,
         _ body: (borrowing K.Value) -> R
     ) -> R? where K.Value: ~Copyable & Escapable {
@@ -53,7 +53,7 @@ extension Dependency.Preparation.Store {
         }
     }
 
-    public func set<K: Dependency.Key.Test>(_ key: K.Type, value: consuming K.Value)
+    public func set<K: __Dependency.Key.Test>(_ key: K.Type, value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
 
         let address = unsafe UInt(
@@ -71,7 +71,7 @@ extension Dependency.Preparation.Store {
     }
 
     @discardableResult
-    public func remove<K: Dependency.Key.Test>(_ key: K.Type) -> K.Value?
+    public func remove<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
         unsafe storage.withLock { storage in
             let id = ObjectIdentifier(K.self)

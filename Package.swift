@@ -12,7 +12,9 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Dependency", targets: ["Dependency"])
+        .library(name: "Dependency", targets: ["Dependency"]),
+        .library(name: "Dependency Foundation Integration", targets: ["Dependency Foundation Integration"]),
+        .library(name: "Dependency Test Support", targets: ["Dependency Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ownership", branch: "main")
@@ -25,12 +27,42 @@ let package = Package(
             ],
             path: "Sources/Dependency"
         ),
+        .target(
+            name: "Dependency Foundation Integration",
+            dependencies: [
+                .target(name: "Dependency")
+            ],
+            path: "Sources/Dependency Foundation Integration"
+        ),
+        .target(
+            name: "Dependency Test Support",
+            dependencies: [
+                .target(name: "Dependency")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Dependency Tests",
             dependencies: [
                 .target(name: "Dependency")
             ],
             path: "Tests/Dependency Tests"
+        ),
+        .testTarget(
+            name: "Dependency Property Tests",
+            dependencies: [
+                .target(name: "Dependency"),
+                .target(name: "Dependency Test Support"),
+            ],
+            path: "Tests/Dependency Property Tests"
+        ),
+        .testTarget(
+            name: "Dependency Conformance Tests",
+            dependencies: [
+                .target(name: "Dependency"),
+                .target(name: "Dependency Test Support"),
+            ],
+            path: "Tests/Dependency Conformance Tests"
         ),
     ],
     swiftLanguageModes: [.v6]

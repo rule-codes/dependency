@@ -46,7 +46,7 @@ extension `Dependency Tests`.`Keys distinguish dependencies`.Third {
 extension `Dependency Tests`.`Keys distinguish dependencies` {
     @Test
     func `Distinct keys with the same value type retain independent overrides`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         #expect(values[Self.First.self] == values[Self.Second.self])
 
         values[Self.First.self] = 42
@@ -58,7 +58,7 @@ extension `Dependency Tests`.`Keys distinguish dependencies` {
 
     @Test
     func `Each key selects its own test default`() {
-        let values = Dependency.Values.test
+        let values = __DependencyValues.test
 
         #expect(values[Self.First.self] == 101)
         #expect(values[Self.Second.self] == 102)
@@ -66,8 +66,8 @@ extension `Dependency Tests`.`Keys distinguish dependencies` {
 
     @Test
     func `Keys without a test default fall back to their live value`() {
-        let live = Dependency.Values()
-        let testing = Dependency.Values.test
+        let live = __DependencyValues()
+        let testing = __DependencyValues.test
 
         #expect(live[Self.Default.self] == "default")
         #expect(testing[Self.Default.self] == live[Self.Default.self])
@@ -75,7 +75,7 @@ extension `Dependency Tests`.`Keys distinguish dependencies` {
 
     @Test
     func `Keys read their own storage`() {
-        var values = Dependency.Values()
+        var values = __DependencyValues()
         values[Self.First.self] = 42
         values[Self.Third.self] = "override"
 

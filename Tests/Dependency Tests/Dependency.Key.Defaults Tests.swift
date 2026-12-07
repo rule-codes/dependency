@@ -2,7 +2,7 @@ import Testing
 
 @testable import Dependency
 
-extension Dependency {
+extension __Dependency {
     @Suite
     struct Test {
         @Suite struct Unit {}
@@ -12,7 +12,7 @@ extension Dependency {
     }
 }
 
-extension Dependency.Test.Unit {
+extension __Dependency.Test.Unit {
     @Test
     func `Key provides live and test values`() async throws {
         let live = Fixture.API.liveValue
@@ -58,7 +58,7 @@ extension Dependency.Test.Unit {
     }
 }
 
-extension Dependency.Test.`Edge Case` {
+extension __Dependency.Test.`Edge Case` {
     @Test
     func `Key works with zero id`() async throws {
         let api = Fixture.API.liveValue
