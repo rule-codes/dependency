@@ -39,6 +39,19 @@ public struct Dependency<Value: Sendable>: Sendable {
         self.line = line
     }
 
+    /// Reads the dependency by a key that has a test value and may have no live value.
+    @inlinable
+    public init<Key: __Dependency.Key.Test>(
+        _ key: Key.Type,
+        fileID: StaticString = #fileID,
+        line: UInt = #line
+    ) where Key.Value == Value {
+        self.read = { $0[Key.self] }
+        self.initial = __DependencyContext.current
+        self.fileID = fileID
+        self.line = line
+    }
+
     /// Reads the dependency through a closure. A key path literal, `@Dependency(\.value)`, converts to this closure.
     @inlinable
     public init(

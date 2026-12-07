@@ -142,6 +142,23 @@ extension `Dependency Tests`.Test.`Edge Case` {
     }
 }
 
+extension `Dependency Tests`.Test.`Edge Case` {
+    struct TrialConsumer: Sendable {
+        @Dependency(Trial.self) var value
+    }
+
+    @Test
+    func `A dependency by a key with only a test value reads that value and its override`() {
+        #expect(withDependencies(mode: .test) { TrialConsumer().value } == 7)
+        let consumer = withDependencies {
+            $0[Trial.self] = 3
+        } operation: {
+            TrialConsumer()
+        }
+        #expect(consumer.value == 3)
+    }
+}
+
 extension __DependencyValues {
     fileprivate var l1Only: String {
         get { self[Lower.self] }
