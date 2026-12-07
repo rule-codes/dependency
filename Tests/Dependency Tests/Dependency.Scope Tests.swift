@@ -247,7 +247,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
                 of: Self.Snapshot.self,
                 returning: [Self.Snapshot].self
             ) { group in
-                (1...8).forEach { number in
+                for number in 1...8 {
                     group.addTask {
                         await Dependency.Scope.with { values in
                             values[Self.Number.self] = number
