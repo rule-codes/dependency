@@ -15,20 +15,20 @@ let package = Package(
         .library(name: "Dependency", targets: ["Dependency"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ownership", branch: "main")
     ],
     targets: [
         .target(
             name: "Dependency",
             dependencies: [
-                .product(name: "Ownership", package: "ownership"),
+                .product(name: "Ownership", package: "ownership")
             ],
             path: "Sources/Dependency"
         ),
         .testTarget(
             name: "Dependency Tests",
             dependencies: [
-                .target(name: "Dependency"),
+                .target(name: "Dependency")
             ],
             path: "Tests/Dependency Tests"
         ),
