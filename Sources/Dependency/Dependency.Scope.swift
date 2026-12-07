@@ -1,17 +1,33 @@
-import _Concurrency
-
 extension Dependency {
 
+    /// The values and the mode in scope for the current task.
     public struct Scope: Sendable {
 
         public var values: Values
+
+        public var mode: Mode
+
+        @usableFromInline
+        internal init(values: Values, mode: Mode) {
+            self.values = values
+            self.mode = mode
+        }
     }
 }
 
 extension Dependency.Scope {
 
     @TaskLocal
-    private static var _current: Dependency.Scope = Self(values: Dependency.Values())
+    private static var _bound: Dependency.Scope = Self(values: Dependency.Values(), mode: .live)
+
+    private static var _current: Dependency.Scope {
+        var scope = _bound
+        scope.values._mode = scope.mode
+        if let store = Dependency.Preparation.store {
+            scope.values._preparedRef = store
+        }
+        return scope
+    }
 }
 
 extension Dependency.Scope {
@@ -19,18 +35,79 @@ extension Dependency.Scope {
     public static var current: Dependency.Values {
         _current.values
     }
+
+    public static var mode: Mode {
+        _current.mode
+    }
 }
 
 extension Dependency.Scope {
 
+    public static subscript<K: Dependency.Key>(key: K.Type) -> K.Value
+    where K.Value: Copyable & Escapable {
+        let scope = _current
+        return scope.values.value(for: key, mode: scope.mode)
+    }
+
+    public static subscript<K: Dependency.Key.Test>(key: K.Type) -> K.Value
+    where K.Value: Copyable & Escapable {
+        let scope = _current
+        return scope.values.value(for: key, mode: scope.mode)
+    }
+
+    public static func value<K: Dependency.Key>(
+        _ key: K.Type
+    ) -> Result<K.Value, Dependency.Resolution.Error> where K.Value: Copyable & Escapable {
+        let scope = _current
+        return .success(scope.values.value(for: key, mode: scope.mode))
+    }
+
+    public static func peek<K: Dependency.Key, R>(
+        _ key: K.Type,
+        _ body: (borrowing K.Value) -> R
+    ) -> R where K.Value: ~Copyable & Escapable {
+        let scope = _current
+        return scope.values.withValue(for: key, mode: scope.mode, body)
+    }
+
+    /// Resolves a key whose value may be nonescapable from the mode's default only.
+    ///
+    /// A scope cannot hold a nonescapable value, so scope overrides and prepared values are not
+    /// consulted. Code generic over `K.Value: ~Escapable` reaches this overload even when the
+    /// concrete value is escapable and overridden; constrain `K.Value: Escapable` to see overrides.
+    public static func peek<K: Dependency.Key, R>(
+        _ key: K.Type,
+        _ body: (borrowing K.Value) -> R
+    ) -> R where K.Value: ~Copyable & ~Escapable {
+        let scope = _current
+        return scope.values.withDefaultValue(for: key, mode: scope.mode, body)
+    }
+}
+
+extension Dependency.Scope {
+
+    /// The scope an operation runs in: the bound one, with `modify` applied to its values. The mode is `mode` when
+    /// given, else the mode `modify` set on the values, else the bound one.
+    private static func bound(mode: Mode?, _ modify: (inout Dependency.Values) -> Void) -> Self {
+        var scope = _bound
+        let before = scope.values._mode
+        modify(&scope.values)
+        if let mode {
+            scope.mode = mode
+        } else if scope.values._mode != before, let changed = scope.values._mode {
+            scope.mode = changed
+        }
+        scope.values._mode = scope.mode
+        return scope
+    }
+
     public static func with<T, E: Swift::Error>(
-        _ modify: (inout Dependency.Values) -> Void,
+        mode: Mode? = nil,
+        _ modify: (inout Dependency.Values) -> Void = { _ in },
         operation: () throws(E) -> T
     ) throws(E) -> T {
-        var scope = _current
-        modify(&scope.values)
-
-        let result: Result<T, E> = $_current.withValue(
+        let scope = bound(mode: mode, modify)
+        let result: Result<T, E> = $_bound.withValue(
             scope,
             operation: {
                 do throws(E) {
@@ -43,28 +120,15 @@ extension Dependency.Scope {
         return try result.get()
     }
 
-    public static func with<T>(
-        _ modify: (inout Dependency.Values) -> Void,
-        operation: () -> T
-    ) -> T {
-        var scope = _current
-        modify(&scope.values)
-        return $_current.withValue(scope, operation: operation)
-    }
-}
-
-extension Dependency.Scope {
-
     nonisolated(nonsending)
         public static func with<T, E: Swift::Error>(
-            _ modify: (inout Dependency.Values) -> Void,
+            mode: Mode? = nil,
+            _ modify: (inout Dependency.Values) -> Void = { _ in },
             operation: nonisolated(nonsending) () async throws(E) -> T
         ) async throws(E) -> T
     {
-        var scope = _current
-        modify(&scope.values)
-
-        let result: Result<T, E> = await $_current.withValue(
+        let scope = bound(mode: mode, modify)
+        let result: Result<T, E> = await $_bound.withValue(
             scope,
             operation: {
                 do throws(E) {
@@ -76,5 +140,4 @@ extension Dependency.Scope {
         )
         return try result.get()
     }
-
 }

@@ -1,0 +1,32 @@
+import Synchronization
+
+extension Dependency {
+
+    internal enum Diagnostics {}
+}
+
+extension Dependency.Diagnostics {
+
+    private static let reported = Mutex<Set<ObjectIdentifier>>([])
+
+    static func testDefaultServedInLive<K: Dependency.Key.Test>(_ key: K.Type)
+    where K.Value: Copyable & Escapable {
+        let message = """
+            [dependency] Test default served in live mode: key '\(K.self)' \
+            (value: \(K.Value.self)) conforms only to Dependency.Key.Test and was \
+            resolved in live mode with no override or prepared value, so its \
+            testValue stands in for the live behavior. Set the value where the \
+            program starts, or give the key a Dependency.Key conformance with a liveValue.
+            """
+        #if DEBUG
+            // swift-linter:disable:next fatal error outside tests
+            // REASON: The README's law: a test-only key resolved in live mode traps in a debug build. A key read through a subscript has no error channel, and the trap is the point.
+            fatalError(message)
+        #else
+            let first = reported.withLock { $0.insert(ObjectIdentifier(K.self)).inserted }
+            if first {
+                print(message)
+            }
+        #endif
+    }
+}
