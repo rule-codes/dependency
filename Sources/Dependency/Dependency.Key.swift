@@ -1,9 +1,7 @@
-public import Witness
-
 extension Dependency {
 
     /// A dependency: its live value, and the values it takes in a preview and in a test.
-    public protocol Key<Value>: __DependencyKeyLive, __DependencyKeyTest, Witness.`Protocol`
+    public protocol Key<Value>: __DependencyKeyLive, __DependencyKeyTest
     where Value: ~Copyable & ~Escapable {}
 }
 

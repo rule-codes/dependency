@@ -22,7 +22,6 @@ extension `Dependency Tests` {
             values[key]
         }
 
-        static func acceptMarker<K: Witness.`Protocol`>(_: K.Type) {}
     }
 }
 
@@ -75,9 +74,7 @@ extension `Dependency Tests`.`Keys distinguish dependencies` {
     }
 
     @Test
-    func `Keys inherit the Witness marker and read their own storage`() {
-        Self.acceptMarker(Self.First.self)
-        Self.acceptMarker(Self.Third.self)
+    func `Keys read their own storage`() {
         var values = Dependency.Values()
         values[Self.First.self] = 42
         values[Self.Third.self] = "override"

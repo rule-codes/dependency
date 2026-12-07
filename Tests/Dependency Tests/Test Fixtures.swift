@@ -1,21 +1,24 @@
 import Dependency
-import Witness
 
 enum Fixture {}
 
 extension Fixture {
+    struct Failure: Swift.Error, Sendable {}
+}
+
+extension Fixture {
     struct API: Sendable {
-        var fetch: @Sendable (_ id: Int) async throws(Witness.Unimplemented.Error) -> String
-        var update: @Sendable (_ id: Int, _ value: String) async throws(Witness.Unimplemented.Error) -> Void
+        var fetch: @Sendable (_ id: Int) async throws(Fixture.Failure) -> String
+        var update: @Sendable (_ id: Int, _ value: String) async throws(Fixture.Failure) -> Void
     }
 }
 
 extension Fixture.API {
-    func fetch(id: Int) async throws(Witness.Unimplemented.Error) -> String {
+    func fetch(id: Int) async throws(Fixture.Failure) -> String {
         try await fetch(id)
     }
 
-    func update(id: Int, value: String) async throws(Witness.Unimplemented.Error) {
+    func update(id: Int, value: String) async throws(Fixture.Failure) {
         try await update(id, value)
     }
 
