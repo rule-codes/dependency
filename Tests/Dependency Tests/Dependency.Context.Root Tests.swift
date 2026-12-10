@@ -1,0 +1,183 @@
+import Dependency
+import Synchronization
+import Testing
+
+extension `Dependency Tests` {
+    @Suite
+    struct `A root keeps defaults` {
+        final class Client: Sendable {
+            let name: String
+
+            init(_ name: String = "default") { self.name = name }
+        }
+
+        enum Service: Dependency.Key {
+            static var liveValue: Client { Client("live") }
+            static var testValue: Client { Client("test") }
+        }
+
+        enum Prepared: Dependency.Key {
+            static var liveValue: Client { Client("live") }
+        }
+
+        enum Name: Dependency.Key {
+            static var liveValue: String { "live" }
+        }
+
+        enum Greeting: Dependency.Key {
+            static var liveValue: Client { Client("hello " + __Dependency.Scope[Name.self]) }
+        }
+
+        enum Counted: Dependency.Key {
+            static let evaluations = Mutex(0)
+
+            static var liveValue: Client {
+                evaluations.withLock { $0 += 1 }
+                return Client("counted")
+            }
+        }
+
+        static func root<T>(_ operation: () throws -> T) rethrows -> T {
+            try __DependencyContext.$root.withValue(__DependencyContext.Root(), operation: operation)
+        }
+    }
+}
+
+extension `Dependency Tests`.`A root keeps defaults` {
+    @Test
+    func `A default read twice in a root is one value`() {
+        Self.root {
+            let first = __Dependency.Scope[Service.self]
+            let second = __Dependency.Scope[Service.self]
+            @Dependency(Service.self) var wrapped
+            let values = __DependencyValues()
+
+            #expect(first === second)
+            #expect(wrapped === first)
+            #expect(values[Service.self] === first)
+        }
+    }
+
+    @Test
+    func `A scope that sets another key reads the same kept default`() {
+        Self.root {
+            let outer = __Dependency.Scope[Service.self]
+            let inner = __Dependency.Scope.with({ $0[Name.self] = "scoped" }, operation: { __Dependency.Scope[Service.self] })
+
+            #expect(inner === outer)
+        }
+    }
+
+    @Test
+    func `A fresh root starts with no kept default`() {
+        let first = Self.root { __Dependency.Scope[Service.self] }
+        let second = Self.root { __Dependency.Scope[Service.self] }
+
+        #expect(first !== second)
+    }
+
+    @Test
+    func `Clearing a root makes the next read evaluate the default again`() {
+        Self.root {
+            let before = __Dependency.Scope[Service.self]
+            __DependencyContext.root.clear()
+            let after = __Dependency.Scope[Service.self]
+
+            #expect(before !== after)
+            #expect(after === __Dependency.Scope[Service.self])
+        }
+    }
+
+    @Test
+    func `Clearing a root drops its prepared values`() {
+        Self.root {
+            let prepared = Client("prepared")
+            prepareDependencies { $0[Prepared.self] = prepared }
+            __DependencyContext.root.clear()
+
+            #expect(__Dependency.Scope[Prepared.self] !== prepared)
+            #expect(__Dependency.Scope[Prepared.self].name == "live")
+        }
+    }
+
+    @Test
+    func `A default is kept per mode`() {
+        Self.root {
+            let live = __Dependency.Scope[Service.self]
+            let test = __Dependency.Scope.with(mode: .test) { __Dependency.Scope[Service.self] }
+            let testAgain = __Dependency.Scope.with(mode: .test) { __Dependency.Scope[Service.self] }
+
+            #expect(live.name == "live")
+            #expect(test.name == "test")
+            #expect(test === testAgain)
+            #expect(live === __Dependency.Scope[Service.self])
+        }
+    }
+
+    @Test
+    func `A default that reads another key is kept with what its first reader saw`() {
+        Self.root {
+            let first = __Dependency.Scope.with({ $0[Name.self] = "first" }, operation: { __Dependency.Scope[Greeting.self] })
+            let second = __Dependency.Scope.with({ $0[Name.self] = "second" }, operation: { __Dependency.Scope[Greeting.self] })
+
+            #expect(first.name == "hello first")
+            #expect(second === first)
+        }
+    }
+
+    @Test
+    func `A value set in a scope wins over a kept default`() {
+        Self.root {
+            let kept = __Dependency.Scope[Service.self]
+            let override = Client("override")
+            let scoped = __Dependency.Scope.with({ $0[Service.self] = override }, operation: { __Dependency.Scope[Service.self] })
+
+            #expect(scoped === override)
+            #expect(__Dependency.Scope[Service.self] === kept)
+        }
+    }
+
+    @Test
+    func `A prepared value wins over a kept default, read through the scope and the wrapper`() {
+        Self.root {
+            let kept = __Dependency.Scope[Prepared.self]
+            let prepared = Client("prepared")
+            prepareDependencies { $0[Prepared.self] = prepared }
+            @Dependency(Prepared.self) var wrapped
+
+            #expect(kept !== prepared)
+            #expect(__Dependency.Scope[Prepared.self] === prepared)
+            #expect(wrapped === prepared)
+        }
+    }
+
+    @Test
+    func `Readers at the same time evaluate a default once`() async {
+        let root = __DependencyContext.Root()
+        let clients = await __DependencyContext.$root.withValue(root) {
+            await withTaskGroup(of: Client.self) { group in
+                for _ in 0..<64 {
+                    group.addTask { __Dependency.Scope[Counted.self] }
+                }
+                var clients: [Client] = []
+                for await client in group { clients.append(client) }
+                return clients
+            }
+        }
+
+        #expect(Counted.evaluations.withLock { $0 } == 1)
+        #expect(clients.allSatisfy { $0 === clients[0] })
+    }
+}
+
+extension `Dependency Tests`.`A root keeps defaults` {
+    @Test
+    func `Peeking at a copyable default lends the kept value`() {
+        Self.root {
+            let kept = __Dependency.Scope[Service.self]
+            let peeked = __Dependency.Scope.peek(Service.self) { $0 }
+
+            #expect(peeked === kept)
+        }
+    }
+}

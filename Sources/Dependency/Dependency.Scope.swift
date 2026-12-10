@@ -1,6 +1,5 @@
 extension __Dependency {
 
-    /// The values and the mode in scope for the current task.
     public struct Scope: Sendable {
 
         public var values: Values
@@ -65,16 +64,18 @@ extension __Dependency.Scope {
     public static func peek<K: __Dependency.Key, R>(
         _ key: K.Type,
         _ body: (borrowing K.Value) -> R
+    ) -> R where K.Value: Copyable & Escapable {
+        body(self[key])
+    }
+
+    public static func peek<K: __Dependency.Key, R>(
+        _ key: K.Type,
+        _ body: (borrowing K.Value) -> R
     ) -> R where K.Value: ~Copyable & Escapable {
         let scope = _current
         return scope.values.withValue(for: key, mode: scope.mode, body)
     }
 
-    /// Resolves a key whose value may be nonescapable from the mode's default only.
-    ///
-    /// A scope cannot hold a nonescapable value, so scope overrides and prepared values are not
-    /// consulted. Code generic over `K.Value: ~Escapable` reaches this overload even when the
-    /// concrete value is escapable and overridden; constrain `K.Value: Escapable` to see overrides.
     public static func peek<K: __Dependency.Key, R>(
         _ key: K.Type,
         _ body: (borrowing K.Value) -> R
@@ -86,8 +87,6 @@ extension __Dependency.Scope {
 
 extension __Dependency.Scope {
 
-    /// The scope an operation runs in: the bound one, with `modify` applied to its values. The mode is `mode` when
-    /// given, else the mode `modify` set on the values, else the bound one.
     private static func bound(mode: Mode?, _ modify: (inout __Dependency.Values) -> Void) -> Self {
         var scope = _bound
         let before = scope.values._mode

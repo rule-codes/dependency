@@ -1,3 +1,4 @@
+import Dependency_Test_Support
 import Testing
 
 @testable import Dependency
@@ -19,7 +20,7 @@ extension `Isolation Tests`.`Isolation` {
 }
 
 extension `Isolation Tests`.`Isolation`.Test.Unit {
-    @Test
+    @Test(.dependencies)
     func `Each test starts with clean context`() {
         @Dependency(\.counting) var counting
 
@@ -27,7 +28,7 @@ extension `Isolation Tests`.`Isolation`.Test.Unit {
         #expect(value == 1)
     }
 
-    @Test
+    @Test(.dependencies)
     func `Each test starts with clean context (duplicate)`() {
         @Dependency(\.counting) var counting
 

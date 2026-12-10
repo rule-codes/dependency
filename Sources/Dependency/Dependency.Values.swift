@@ -45,7 +45,6 @@ extension __Dependency.Values {
         }
     }
 
-    /// The value these values hold for the key, when one was set.
     @usableFromInline
     internal func stored<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
@@ -70,16 +69,18 @@ extension __Dependency.Values {
             return prepared
         }
 
-        switch mode {
-        case .live:
-            return K.liveValue
-
-        case .preview:
-            return K.previewValue
-
-        case .test:
-            return K.testValue
+        let root = __DependencyContext.root
+        if let prepared = root.prepared(K.self) {
+            return prepared
         }
+
+        return root.kept(K.self, mode: mode) {
+            switch mode {
+            case .live: K.liveValue
+            case .preview: K.previewValue
+            case .test: K.testValue
+            }
+        }.value
     }
 
     @usableFromInline
@@ -97,18 +98,17 @@ extension __Dependency.Values {
             return prepared
         }
 
-        switch mode {
-        case .live:
-
-            __Dependency.Diagnostics.testDefaultServedInLive(K.self)
-            return K.testValue
-
-        case .test:
-            return K.testValue
-
-        case .preview:
-            return K.previewValue
+        let root = __DependencyContext.root
+        if let prepared = root.prepared(K.self) {
+            return prepared
         }
+
+        if mode == .live {
+            __Dependency.Diagnostics.testDefaultServedInLive(K.self)
+        }
+        return root.kept(K.self, mode: mode) {
+            mode == .preview ? K.previewValue : K.testValue
+        }.value
     }
 
     @usableFromInline
@@ -128,6 +128,10 @@ extension __Dependency.Values {
         }
 
         if let result = _preparedRef?.peek(K.self, body) {
+            return result
+        }
+
+        if let result = __DependencyContext.root.prepared(K.self, body) {
             return result
         }
 
@@ -223,19 +227,16 @@ extension __Dependency.Values {
 
 extension __Dependency.Values {
 
-    /// The mode these values resolve keys in when no scope sets one.
     public var mode: __Dependency.Scope.Mode? {
         get { _mode }
         set { _mode = newValue }
     }
 
-    /// Whether these values resolve keys to their `testValue`.
     public var isTestContext: Bool {
         get { _mode == .test }
         set { _mode = newValue ? .test : .live }
     }
 
-    /// Empty values in test mode: each key resolves to its `testValue`.
     public static var test: Self {
         var values = Self()
         values._mode = .test
