@@ -20,8 +20,10 @@ extension __Dependency.Scope.Captured {
         try __Dependency.Scope.with(
             { values in
                 let mode = values._mode
+                let chosen = values._chosen
                 values = self.values
                 values._mode = mode
+                values._chosen = chosen
             },
             operation: operation
         )
@@ -36,8 +38,10 @@ extension __Dependency.Scope.Captured {
         try await __Dependency.Scope.with(
             { values in
                 let mode = values._mode
+                let chosen = values._chosen
                 values = self.values
                 values._mode = mode
+                values._chosen = chosen
             },
             operation: operation
         )

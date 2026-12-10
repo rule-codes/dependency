@@ -8,9 +8,13 @@ extension __Dependency {
         public var mode: Mode
 
         @usableFromInline
-        internal init(values: Values, mode: Mode) {
+        internal var chosen: Bool
+
+        @usableFromInline
+        internal init(values: Values, mode: Mode, chosen: Bool = false) {
             self.values = values
             self.mode = mode
+            self.chosen = chosen
         }
     }
 }
@@ -27,6 +31,7 @@ extension __Dependency.Scope {
     private static var _current: __Dependency.Scope {
         var scope = _base
         scope.values._mode = scope.mode
+        scope.values._chosen = scope.chosen
         if let store = __Dependency.Preparation.store {
             scope.values._preparedRef = store
         }
@@ -42,6 +47,11 @@ extension __Dependency.Scope {
 
     public static var mode: Mode {
         _current.mode
+    }
+
+    public static var chosen: Mode? {
+        let scope = _base
+        return scope.chosen ? scope.mode : nil
     }
 }
 
@@ -94,14 +104,18 @@ extension __Dependency.Scope {
 
     private static func bound(mode: Mode?, _ modify: (inout __Dependency.Values) -> Void) -> Self {
         var scope = _base
-        let before = scope.values._mode
+        scope.values._mode = scope.mode
+        scope.values._chosen = scope.chosen
         modify(&scope.values)
         if let mode {
             scope.mode = mode
-        } else if scope.values._mode != before, let changed = scope.values._mode {
-            scope.mode = changed
+            scope.chosen = true
+        } else if let carried = scope.values._mode {
+            scope.mode = carried
+            scope.chosen = scope.values._chosen
         }
         scope.values._mode = scope.mode
+        scope.values._chosen = scope.chosen
         return scope
     }
 

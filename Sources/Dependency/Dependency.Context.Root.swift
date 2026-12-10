@@ -30,16 +30,27 @@ extension __DependencyContext {
     }
 }
 
+extension __DependencyContext.Root {
+
+    public static let process = __DependencyContext.Root()
+}
+
 extension __DependencyContext {
 
     @TaskLocal
-    public static var root: Root = Root()
+    public static var root: Root = .process
 }
 
 extension __DependencyContext.Root {
 
     @TaskLocal
     private static var evaluating: [Slot] = []
+
+    public func keeps<K: __Dependency.Key.Test>(_ key: K.Type, mode: __Dependency.Scope.Mode) -> Bool {
+        defaults.withLock { entries in
+            if case .kept = entries[Slot(key: ObjectIdentifier(K.self), mode: mode)] { true } else { false }
+        }
+    }
 
     public func clear() {
         values.withLock { $0 = nil }

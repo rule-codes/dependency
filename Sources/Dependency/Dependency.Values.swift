@@ -13,6 +13,9 @@ extension __Dependency {
         @usableFromInline
         internal var _mode: __Dependency.Scope.Mode?
 
+        @usableFromInline
+        internal var _chosen: Bool = false
+
         @inlinable
         public init() {
             self._storage = _Storage()
@@ -217,6 +220,7 @@ extension __Dependency.Values {
 
         result._preparedRef = other._preparedRef ?? self._preparedRef
         result._mode = other._mode ?? self._mode
+        result._chosen = other._mode != nil ? other._chosen : self._chosen
 
         result._storage.copyFrom(_storage)
 
@@ -229,17 +233,27 @@ extension __Dependency.Values {
 
     public var mode: __Dependency.Scope.Mode? {
         get { _mode }
-        set { _mode = newValue }
+        set {
+            _mode = newValue
+            _chosen = newValue != nil
+        }
     }
 
     public var isTestContext: Bool {
         get { _mode == .test }
-        set { _mode = newValue ? .test : .live }
+        set { mode = newValue ? .test : .live }
     }
 
     public static var test: Self {
         var values = Self()
-        values._mode = .test
+        values.mode = .test
         return values
+    }
+}
+
+extension __Dependency.Values {
+
+    public func contains<K: __Dependency.Key.Test>(_ key: K.Type) -> Bool {
+        unsafe _storage.dict[ObjectIdentifier(K.self)] != nil
     }
 }

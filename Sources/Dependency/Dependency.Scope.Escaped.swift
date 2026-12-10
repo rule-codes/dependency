@@ -35,7 +35,7 @@ extension __Dependency.Scope.Escaped {
     public func yield<R, E: Swift.Error>(
         _ operation: () throws(E) -> R
     ) throws(E) -> R {
-        try __Dependency.Scope.with(mode: mode, { $0 = values }, operation: operation)
+        try __Dependency.Scope.with({ $0 = values }, operation: operation)
     }
 
     @inlinable
@@ -44,6 +44,6 @@ extension __Dependency.Scope.Escaped {
             _ operation: nonisolated(nonsending) () async throws(E) -> R
         ) async throws(E) -> R
     {
-        try await __Dependency.Scope.with(mode: mode, { $0 = values }, operation: operation)
+        try await __Dependency.Scope.with({ $0 = values }, operation: operation)
     }
 }
