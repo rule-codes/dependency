@@ -1,3 +1,4 @@
+internal import _Concurrency
 extension __Dependency {
 
     public struct Scope: Sendable {

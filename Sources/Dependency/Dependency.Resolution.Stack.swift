@@ -1,3 +1,4 @@
+public import _Concurrency
 extension __Dependency.Resolution {
 
     public struct Stack: Sendable {

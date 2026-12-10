@@ -1,5 +1,6 @@
 internal import Ownership
 internal import Synchronization
+public import _Concurrency
 
 extension __DependencyContext {
 
