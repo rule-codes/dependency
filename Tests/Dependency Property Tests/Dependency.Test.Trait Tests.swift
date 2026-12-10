@@ -24,6 +24,36 @@
         }
     }
 
+    struct Tally {
+        var count: Int
+    }
+
+    @available(*, unavailable)
+    extension Tally: Sendable {}
+
+    enum Counted: Dependency.Key {
+        static var liveValue: Int { 0 }
+    }
+
+    extension Dependency.Values {
+        var tally: Tally {
+            get { Tally(count: self[Counted.self]) }
+            set { self[Counted.self] = newValue.count }
+        }
+    }
+
+    extension `Dependency.Test.Trait Tests` {
+        @Suite(.dependencies)
+        struct `Value Outside Sendable` {
+
+            @Test(.dependency(\.tally, Tally(count: 4)))
+            func `a property whose type is not Sendable is set by the trait and read`() {
+                @Dependency(\.tally) var tally
+                #expect(tally.count == 4)
+            }
+        }
+    }
+
     struct Rehearsal: Dependency.Key.Test, Equatable {
         var count: Int
         static var testValue: Self { Self(count: 0) }

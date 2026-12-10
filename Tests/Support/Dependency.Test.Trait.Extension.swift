@@ -8,7 +8,7 @@
             Self { _ in }
         }
 
-        public static func dependency<Value: Sendable>(
+        public static func dependency<Value>(
             _ keyPath: WritableKeyPath<__DependencyValues, Value>,
             _ value: @autoclosure @escaping @Sendable () -> Value
         ) -> Self {
