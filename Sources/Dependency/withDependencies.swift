@@ -1,4 +1,3 @@
-
 @inlinable
 // swift-linter:disable:next compound identifier
 // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
@@ -22,6 +21,21 @@ nonisolated(nonsending)
 {
     var values = __DependencyContext.current
     try update(&values)
+    return try await values._scope(operation)
+}
+
+@inlinable
+@_disfavoredOverload
+nonisolated(nonsending)
+    // swift-linter:disable:next compound identifier
+    // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
+    public func withDependencies<T, E: Swift.Error>(
+        _ update: nonisolated(nonsending) (inout __DependencyValues) async throws(E) -> Void,
+        operation: nonisolated(nonsending) () async throws(E) -> T
+    ) async throws(E) -> T
+{
+    var values = __DependencyContext.current
+    try await update(&values)
     return try await values._scope(operation)
 }
 

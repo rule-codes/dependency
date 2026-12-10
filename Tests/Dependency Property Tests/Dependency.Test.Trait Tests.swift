@@ -24,6 +24,23 @@
         }
     }
 
+    struct Rehearsal: Dependency.Key.Test, Equatable {
+        var count: Int
+        static var testValue: Self { Self(count: 0) }
+    }
+
+    extension `Dependency.Test.Trait Tests` {
+        @Suite(.dependencies)
+        struct `Test Key Value Override` {
+
+            @Test(.dependency(Rehearsal(count: 3)))
+            func `a value of a test-only key that is its own value is set by the trait`() {
+                @Dependency(Rehearsal.self) var rehearsal
+                #expect(rehearsal == Rehearsal(count: 3))
+            }
+        }
+    }
+
     extension `Dependency.Test.Trait Tests` {
         @Suite(.dependencies)
         struct `Single Dependency Override` {

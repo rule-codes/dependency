@@ -23,6 +23,18 @@ struct `Scoping Tests` {
     }
 
     @Test
+    func `An async closure sets the values of a scope`() async {
+        @Dependency(\.greeting) var greeting
+        let awaited: @Sendable () async -> String = { "awaited" }
+        await withDependencies {
+            $0.greeting = await awaited()
+        } operation: {
+            #expect(greeting == "awaited")
+        }
+        #expect(greeting == "test greeting")
+    }
+
+    @Test
     func `A nested scope keeps the outer overrides of other keys`() {
         withDependencies {
             $0.greeting = "kept"

@@ -24,6 +24,12 @@
             Self { $0[Key.self] = value() }
         }
 
+        public static func dependency<Key: __Dependency.Key.Test>(
+            _ value: @autoclosure @escaping @Sendable () -> Key
+        ) -> Self where Key.Value == Key {
+            Self { $0[Key.self] = value() }
+        }
+
         public static func dependencies(
             _ updateValues: @escaping @Sendable (inout __DependencyValues) -> Void
         ) -> Self {
