@@ -181,3 +181,39 @@ extension `Dependency Tests`.`A root keeps defaults` {
         }
     }
 }
+
+extension `Dependency Tests` {
+    @Suite
+    struct `A root has a mode` {
+        enum Label: Dependency.Key {
+            static var liveValue: String { "live" }
+            static var testValue: String { "test" }
+        }
+
+        @Test
+        func `outside any scope the mode is the root's`() {
+            __DependencyContext.$root.withValue(__DependencyContext.Root(mode: .test)) {
+                #expect(__Dependency.Scope.mode == .test)
+                #expect(__Dependency.Scope[Label.self] == "test")
+            }
+        }
+
+        @Test
+        func `a root is in live mode unless it is given one`() {
+            __DependencyContext.$root.withValue(__DependencyContext.Root()) {
+                #expect(__Dependency.Scope.mode == .live)
+                #expect(__Dependency.Scope[Label.self] == "live")
+            }
+        }
+
+        @Test
+        func `a scope that sets a mode wins over the root's`() {
+            __DependencyContext.$root.withValue(__DependencyContext.Root(mode: .test)) {
+                __Dependency.Scope.with(mode: .live) {
+                    #expect(__Dependency.Scope.mode == .live)
+                    #expect(__Dependency.Scope[Label.self] == "live")
+                }
+            }
+        }
+    }
+}

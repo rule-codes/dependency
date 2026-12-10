@@ -17,10 +17,14 @@ extension __Dependency {
 extension __Dependency.Scope {
 
     @TaskLocal
-    private static var _bound: __Dependency.Scope = Self(values: __Dependency.Values(), mode: .live)
+    private static var _bound: __Dependency.Scope?
+
+    private static var _base: __Dependency.Scope {
+        _bound ?? Self(values: __Dependency.Values(), mode: __DependencyContext.root.mode)
+    }
 
     private static var _current: __Dependency.Scope {
-        var scope = _bound
+        var scope = _base
         scope.values._mode = scope.mode
         if let store = __Dependency.Preparation.store {
             scope.values._preparedRef = store
@@ -88,7 +92,7 @@ extension __Dependency.Scope {
 extension __Dependency.Scope {
 
     private static func bound(mode: Mode?, _ modify: (inout __Dependency.Values) -> Void) -> Self {
-        var scope = _bound
+        var scope = _base
         let before = scope.values._mode
         modify(&scope.values)
         if let mode {

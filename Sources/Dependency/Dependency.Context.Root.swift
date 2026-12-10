@@ -10,7 +10,10 @@ extension __DependencyContext {
 
         internal let defaults: Mutex<[Slot: Entry]>
 
-        public init() {
+        public let mode: __Dependency.Scope.Mode
+
+        public init(mode: __Dependency.Scope.Mode = .live) {
+            self.mode = mode
             self.values = Mutex(nil)
             self.defaults = Mutex([:])
         }
