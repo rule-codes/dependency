@@ -1,6 +1,6 @@
 extension __Dependency.Resolution {
 
-    public struct Trace: Sendable, Equatable {
+    @frozen public struct Trace: Sendable, Equatable {
 
         public let stack: [ObjectIdentifier]
 

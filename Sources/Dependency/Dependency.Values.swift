@@ -2,7 +2,7 @@ public import Ownership
 
 extension __Dependency {
 
-    public struct Values: Sendable {
+    @frozen public struct Values: Sendable {
 
         @usableFromInline
         internal var _storage: _Storage

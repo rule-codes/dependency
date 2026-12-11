@@ -1,7 +1,7 @@
 internal import _Concurrency
 extension __Dependency {
 
-    public struct Scope: Sendable {
+    @frozen public struct Scope: Sendable {
 
         public var values: Values
 

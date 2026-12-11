@@ -1,4 +1,3 @@
-
 public protocol __DependencyKeyStrict: __Dependency.Key {}
 
 extension __DependencyKeyStrict {

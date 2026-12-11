@@ -1,4 +1,4 @@
 extension __Dependency {
 
-    public enum Resolution {}
+    @frozen public enum Resolution {}
 }

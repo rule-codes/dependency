@@ -1,1 +1,1 @@
-public enum __Dependency {}
+@frozen public enum __Dependency {}

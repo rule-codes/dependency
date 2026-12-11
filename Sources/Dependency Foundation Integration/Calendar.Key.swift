@@ -3,7 +3,7 @@
     public import Foundation
 
     extension Calendar {
-        public enum Key: Dependency.Key {
+        @frozen public enum Key: Dependency.Key {
         }
     }
 

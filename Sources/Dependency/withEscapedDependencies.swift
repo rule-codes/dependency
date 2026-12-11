@@ -1,4 +1,3 @@
-
 @inlinable
 // swift-linter:disable:next compound identifier
 // REASON: swift-dependencies' name for this entry point; this package mirrors that API.

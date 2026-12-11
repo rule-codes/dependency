@@ -1,6 +1,5 @@
 extension __Dependency {
 
-    /// A dependency: its live value, and the values it takes in a preview and in a test.
     public protocol Key<Value>: __DependencyKeyLive, __DependencyKeyTest
     where Value: ~Copyable & ~Escapable {}
 }
@@ -20,6 +19,5 @@ extension __Dependency.Key where Value: Copyable & Escapable {
 
 extension __Dependency.Key where Value: ~Copyable & ~Escapable {
 
-    /// A dependency with no live value: only a test value and a preview value.
     public typealias Test = __DependencyKeyTest
 }

@@ -1,6 +1,6 @@
 extension __Dependency.Scope {
 
-    public enum Mode: Sendable, Hashable {
+    @frozen public enum Mode: Sendable, Hashable {
 
         case live
 

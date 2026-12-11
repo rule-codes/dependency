@@ -1,25 +1,38 @@
 # dependency
 
-Use this package when your code reaches collaborators such as API clients, clocks, UUIDs or the current date from anywhere, without passing them through initializers, and you want to swap them in tests and previews. Declare a dependency with `Dependency.Key` (a `liveValue`, and optionally `previewValue` and `testValue`), with `Dependency.Key.Test` when it has no live value, or with `Dependency.Key.Strict` when a test must set it. Read it with the property wrapper, `@Dependency(\.value) var value`, or with `Dependency.Scope[Key.self]`. Override it for an operation with `withDependencies(_:operation:)` or `Dependency.Scope.with(mode:_:operation:)`, and for a whole task tree with `prepareDependencies(_:)`. In Swift Testing, run suites under the `.dependencies` trait from `Dependency Test Support`. `Dependency Foundation Integration` adds `Dependency.Values.calendar`. A dependency described as a struct of closures is generated with `@Interface` from the sibling package interface. The clock, UUID, date and environment keys live beside their types, as the `Dependency` targets of clock, ietf-rfc-4122, kernel and environment.
+Use this package when your code reaches collaborators such as API clients, clocks, UUIDs or the current date from anywhere, without passing them through initializers, and you want to swap them in tests and previews.
 
-## Laws
+Class: atom.
 
-- A scope is in live mode unless `Dependency.Scope.with(mode:_:operation:)` sets a mode (`.live`, `.preview` or `.test`), or its modification sets `context` on the values. `Dependency.Scope.mode` is the current mode. A nested scope that sets no mode keeps the outer one, and a scope that changes the mode keeps the overrides of the enclosing scope. `Dependency.Scope.chosen` is the mode that a scope set, and `nil` where no scope set one: the mode is then the root's.
-- An explicitly set value wins in every mode. Otherwise a `Dependency.Key` resolves to `liveValue`, `previewValue` or `testValue` by mode. For a copyable value, `previewValue` defaults to `liveValue` and `testValue` defaults to `previewValue`. A key that only conforms to `Dependency.Key.Test` has `previewValue` default to `testValue`.
-- A key that only conforms to `Dependency.Key.Test`, resolved in live mode with no override, traps in a debug build. In a release build it serves `testValue` and prints a warning to standard output once per key.
-- Reading a `Dependency.Key.Strict` in test mode without an override stops the program with a message saying to override it.
-- Reading a key from `Dependency.Values` returns the value stored for that key if there is one, then the prepared value, then the default of the values' mode (live when none is set). A default is evaluated at the first read of its key in a root, once for each mode, inside the scope of that read, so a default that reads other dependencies reads them from the values of its first reader. The root keeps the result: every later read of the key in that mode gets the same value, whatever its scope, until `Dependency.Context.Root.clear()` empties the root: it drops the defaults the root keeps and its prepared values. A reader that arrives while another evaluates the default waits for it. A default that reads its own key stops the program with a message. A default whose value is not copyable is evaluated again on every read, because a key only lends it.
-- The root is `Dependency.Context.root`. It is task-local: without a binding it is one root for the process, and `Dependency.Context.$root.withValue(Dependency.Context.Root())` runs an operation in a fresh one. A detached task reads the root of the process, which is `Dependency.Context.Root.process`. `keeps(_:mode:)` says whether a root keeps a default of a key in a mode.
-- A key's value is `Sendable`, because a stored value is read from any task. `@Dependency` and the test trait `.dependency(_:_:)` do not ask for it: a property of `Dependency.Values` may have a type that is not `Sendable` when its key stores a `Sendable` value, such as a type that owns its synchronization or a box, and the property converts.
-- Keys are identified by their type, not their value type: two keys with the same value type keep separate values.
-- `Dependency.Values` has value semantics. A copy keeps its own stored values and mode. A stored class instance is shared by reference, not copied. `contains(_:)` says whether the values hold a value that was set for a key; a prepared value or a default does not count.
-- `merging(_:)` is right-biased: a key stored in both takes the argument's value, a key stored only in the receiver keeps it, and the mode is the argument's when it has one.
-- `Dependency.Scope.with` and `withDependencies(_:operation:)` copy the current values, apply the modification to that copy before the operation starts, and bind the copy for the operation only. The enclosing binding is back in place when the operation returns or throws, and a thrown error reaches the caller unchanged. If the modification throws, the operation doesn't run.
-- `Dependency.Scope.current` returns a copy that carries the scope's mode: mutating it does not change the active binding, and it stays valid after its scope ends.
-- `Dependency.Scope.peek(_:_:)` with a value that is neither copyable nor escapable ignores overrides and always uses the mode's default.
-- Outside any scope the current values are empty and in the mode of the root, which is live unless the root was made with another (`Dependency.Context.Root(mode:)`). Nothing detects that code is running under a test framework: the `.dependencies` trait enters test mode and gives each test fresh values and a fresh root, so no prepared value and no kept default of another test.
-- Bindings are task-local. Child tasks (`async let`, task groups) and a `Task` created in a scope inherit the binding, even if they run after the scope has ended. Concurrent scopes in sibling tasks stay isolated from one another, and a detached task starts from the empty live values.
-- A `@Dependency` remembers the values in scope where it was created, so an object built inside `withDependencies(_:operation:)` keeps its overrides when used later, even from a detached task. A scope around the read still wins for the keys it sets.
-- `prepareDependencies(_:)` sets values on the root. Every later read, scope and child task sees them. Successive preparations add up, and for a key set twice the latest value wins. A scope override still wins over a prepared value, and a prepared value wins over a default the root keeps.
-- `withEscapedDependencies(_:)` and `Dependency.Scope.escape(_:)` capture the current values and mode. Yielding to the continuation replaces the values at the yield site entirely: keys the captured scope didn't set read their defaults, not the yield site's overrides. `Dependency.Scope.Captured` carries only values, so its operation runs in whatever mode is current where it is called.
-- `Dependency.Values.calendar`, from `Dependency Foundation Integration`, is the user's autoupdating `Foundation.Calendar` in every mode, tests included. It is empty where Foundation cannot be imported.
+## Products
+
+- `Dependency` (library)
+- `Dependency Foundation Integration` (library)
+- `Dependency Test Support` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Dependency
+
+- `Dependency` (struct)
+- `Dependency.Continuation` (typealias)
+- `Dependency.Generator` (typealias)
+- `Dependency.Key` (typealias)
+- `Dependency.Values` (typealias)
+
+### Dependency_Foundation_Integration
+
+- `Calendar.Key` (enum)
+- `Calendar.Key.Value` (typealias)
+
+### Dependency_Test_Support
+
+- `Dependency.Test` (enum)

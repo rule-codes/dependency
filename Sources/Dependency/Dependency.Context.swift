@@ -1,6 +1,6 @@
 internal import Synchronization
 
-public enum __DependencyContext: Sendable {}
+@frozen public enum __DependencyContext: Sendable {}
 
 extension __DependencyContext {
 

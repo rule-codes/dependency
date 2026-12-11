@@ -1,7 +1,7 @@
 public import _Concurrency
 extension __Dependency.Resolution {
 
-    public struct Stack: Sendable {
+    @frozen public struct Stack: Sendable {
 
         @usableFromInline
         internal var keys: [ObjectIdentifier]

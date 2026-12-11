@@ -36,7 +36,6 @@ extension API: Dependency.Key {
 }
 
 extension API {
-    /// The value a test trait installs.
     static var custom: API {
         API(
             fetch: { _ in "custom-fetch" },
@@ -167,7 +166,6 @@ extension Incrementer {
     }
 }
 
-/// A count that each call of a `Incrementer` raises by one.
 private final class CallCount: Sendable {
     let raw = Atomic<Int>(0)
 }
@@ -199,8 +197,6 @@ extension Dependency.Values {
     }
 }
 
-/// An actor of its own. A test that awaits `visit()` crosses a real suspension point onto another executor, where the
-/// dependencies in scope must survive.
 actor Elsewhere {
     func visit() {}
 }
