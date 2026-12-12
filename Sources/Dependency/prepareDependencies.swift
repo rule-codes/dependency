@@ -26,10 +26,10 @@ public func prepareDependencies<R, E: Swift.Error>(
     _ update: (inout __DependencyValues) throws(E) -> R
 ) throws(E) -> R {
     let root = __DependencyContext.root
-    var values = root.values.withLock { $0 } ?? __Dependency.Values()
+    var values = root.values.withLock { $0 } ?? __Dependency.Values.empty
     let result = try update(&values)
     root.values.withLock { prepared in
-        prepared = (prepared ?? __Dependency.Values()).merging(values)
+        prepared = (prepared ?? __Dependency.Values.empty).merging(values)
     }
     return result
 }

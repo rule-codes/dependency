@@ -216,15 +216,20 @@ extension __Dependency.Values {
 
     @safe
     public func merging(_ other: __Dependency.Values) -> __Dependency.Values {
-        var result = __Dependency.Values()
+        var result: __Dependency.Values
+        if unsafe other._storage.dict.isEmpty {
+            result = self
+        } else if unsafe _storage.dict.isEmpty {
+            result = other
+        } else {
+            result = __Dependency.Values()
+            result._storage.copyFrom(_storage)
+            result._storage.copyFrom(other._storage)
+        }
 
         result._preparedRef = other._preparedRef ?? self._preparedRef
         result._mode = other._mode ?? self._mode
         result._chosen = other._mode != nil ? other._chosen : self._chosen
-
-        result._storage.copyFrom(_storage)
-
-        result._storage.copyFrom(other._storage)
         return result
     }
 }
@@ -244,8 +249,10 @@ extension __Dependency.Values {
         set { mode = newValue ? .test : .live }
     }
 
+    static let empty = Self()
+
     public static var test: Self {
-        var values = Self()
+        var values = Self.empty
         values.mode = .test
         return values
     }
