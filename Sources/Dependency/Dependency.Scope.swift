@@ -24,8 +24,10 @@ extension __Dependency.Scope {
     @TaskLocal
     private static var _bound: __Dependency.Scope?
 
+    private static let empty = __Dependency.Values()
+
     private static var _base: __Dependency.Scope {
-        _bound ?? Self(values: __Dependency.Values(), mode: __DependencyContext.root.mode)
+        _bound ?? Self(values: empty, mode: __DependencyContext.root.mode)
     }
 
     private static var _current: __Dependency.Scope {
