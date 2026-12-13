@@ -7,6 +7,8 @@ extension __Dependency {
 
 extension __Dependency.Diagnostics {
 
+    // swift-linter:disable:next lock without reason
+    // REASON: the synchronous @Dependency read that serves a test default in live mode records the key here, so it reports each key once; an actor would make that read async.
     private static let reported = Mutex<Set<ObjectIdentifier>>([])
 
     static func testDefaultServedInLive<K: __Dependency.Key.Test>(_ key: K.Type)
