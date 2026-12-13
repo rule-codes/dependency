@@ -50,7 +50,7 @@ extension `Dependency Tests`.`A root keeps defaults` {
             let first = __Dependency.Scope[Service.self]
             let second = __Dependency.Scope[Service.self]
             @Dependency(Service.self) var wrapped
-            let values = __DependencyValues()
+            let values = __Dependency.Values()
 
             #expect(first === second)
             #expect(wrapped === first)

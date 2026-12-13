@@ -2,7 +2,7 @@
 // swift-linter:disable:next compound identifier
 // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
 public func withDependencies<T, E: Swift.Error>(
-    _ update: (inout __DependencyValues) throws(E) -> Void,
+    _ update: (inout __Dependency.Values) throws(E) -> Void,
     operation: () throws(E) -> T
 ) throws(E) -> T {
     var values = __DependencyContext.current
@@ -15,7 +15,7 @@ nonisolated(nonsending)
     // swift-linter:disable:next compound identifier
     // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
     public func withDependencies<T, E: Swift.Error>(
-        _ update: (inout __DependencyValues) throws(E) -> Void,
+        _ update: (inout __Dependency.Values) throws(E) -> Void,
         operation: nonisolated(nonsending) () async throws(E) -> T
     ) async throws(E) -> T
 {
@@ -30,7 +30,7 @@ nonisolated(nonsending)
     // swift-linter:disable:next compound identifier
     // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
     public func withDependencies<T, E: Swift.Error>(
-        _ update: nonisolated(nonsending) (inout __DependencyValues) async throws(E) -> Void,
+        _ update: nonisolated(nonsending) (inout __Dependency.Values) async throws(E) -> Void,
         operation: nonisolated(nonsending) () async throws(E) -> T
     ) async throws(E) -> T
 {
@@ -44,7 +44,7 @@ nonisolated(nonsending)
 // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
 public func withDependencies<T, E: Swift.Error>(
     mode: __DependencyContext.Mode,
-    _ modify: ((inout __DependencyValues) -> Void)? = nil,
+    _ modify: ((inout __Dependency.Values) -> Void)? = nil,
     operation: () throws(E) -> T
 ) throws(E) -> T {
     var values = __DependencyContext.current
@@ -59,7 +59,7 @@ nonisolated(nonsending)
     // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
     public func withDependencies<T, E: Swift.Error>(
         mode: __DependencyContext.Mode,
-        _ modify: ((inout __DependencyValues) -> Void)? = nil,
+        _ modify: ((inout __Dependency.Values) -> Void)? = nil,
         operation: nonisolated(nonsending) () async throws(E) -> T
     ) async throws(E) -> T
 {

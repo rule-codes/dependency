@@ -48,7 +48,9 @@ extension `Dependency Tests`.`A scope says which mode was set` {
             } operation: {
                 #expect(__Dependency.Scope.chosen == .test)
             }
-            __Dependency.Scope.with({ $0.mode = .live }) {
+            __Dependency.Scope.with {
+                $0.mode = .live
+            } operation: {
                 #expect(__Dependency.Scope.chosen == .live)
             }
         }
@@ -57,7 +59,9 @@ extension `Dependency Tests`.`A scope says which mode was set` {
     @Test
     func `A scope that sets no mode chooses none`() {
         Self.root(mode: .test) {
-            __Dependency.Scope.with({ $0[Name.self] = "scoped" }) {
+            __Dependency.Scope.with {
+                $0[Name.self] = "scoped"
+            } operation: {
                 #expect(__Dependency.Scope.mode == .test)
                 #expect(__Dependency.Scope.chosen == nil)
             }
@@ -74,11 +78,13 @@ extension `Dependency Tests`.`A scope says which mode was set` {
     func `A nested scope keeps the chosen mode, and a read of a default does not choose one`() {
         Self.root {
             __Dependency.Scope.with(mode: .test) {
-                __Dependency.Scope.with({ $0[Name.self] = "scoped" }) {
+                __Dependency.Scope.with {
+                    $0[Name.self] = "scoped"
+                } operation: {
                     #expect(__Dependency.Scope.chosen == .test)
                 }
             }
-            #expect(__DependencyValues()[Name.self] == "live")
+            #expect(__Dependency.Values()[Name.self] == "live")
             #expect(__Dependency.Scope.chosen == nil)
         }
     }
@@ -97,14 +103,14 @@ extension `Dependency Tests`.`A scope says which mode was set` {
 
     @Test
     func `Values say whether they hold a key`() {
-        var values = __DependencyValues()
+        var values = __Dependency.Values()
         #expect(!values.contains(Name.self))
         _ = values[Name.self]
         #expect(!values.contains(Name.self))
         values[Name.self] = "set"
         #expect(values.contains(Name.self))
-        #expect(!__DependencyValues().contains(Name.self))
-        #expect(__DependencyValues().merging(values).contains(Name.self))
+        #expect(!__Dependency.Values().contains(Name.self))
+        #expect(__Dependency.Values().merging(values).contains(Name.self))
     }
 
     @Test
@@ -112,7 +118,11 @@ extension `Dependency Tests`.`A scope says which mode was set` {
         let root = __DependencyContext.Root()
         __DependencyContext.$root.withValue(root) {
             #expect(!root.keeps(Name.self, mode: .live))
-            _ = __Dependency.Scope.with({ $0[Name.self] = "scoped" }) { __Dependency.Scope[Name.self] }
+            _ = __Dependency.Scope.with {
+                $0[Name.self] = "scoped"
+            } operation: {
+                __Dependency.Scope[Name.self]
+            }
             #expect(!root.keeps(Name.self, mode: .live))
             _ = __Dependency.Scope[Name.self]
             #expect(root.keeps(Name.self, mode: .live))

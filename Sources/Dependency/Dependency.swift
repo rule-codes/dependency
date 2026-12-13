@@ -1,10 +1,10 @@
 @propertyWrapper
 @frozen public struct Dependency<Value>: Sendable {
     @usableFromInline
-    internal let read: @Sendable (__DependencyValues) -> Value
+    internal let read: @Sendable (__Dependency.Values) -> Value
 
     @usableFromInline
-    internal let initial: __DependencyValues
+    internal let initial: __Dependency.Values
 
     @usableFromInline
     internal let fileID: StaticString
@@ -15,7 +15,7 @@
     @_disfavoredOverload
     @inlinable
     public init(
-        _ keyPath: some KeyPath<__DependencyValues, Value> & Sendable,
+        _ keyPath: some KeyPath<__Dependency.Values, Value> & Sendable,
         fileID: StaticString = #fileID,
         line: UInt = #line
     ) {
@@ -48,7 +48,7 @@
 
     @inlinable
     public init(
-        _ read: @escaping @Sendable (__DependencyValues) -> Value,
+        _ read: @escaping @Sendable (__Dependency.Values) -> Value,
         fileID: StaticString = #fileID,
         line: UInt = #line
     ) {
@@ -71,7 +71,7 @@ extension Dependency where Value == Never {
 
     public typealias Generator = __DependencyGenerator
 
-    public typealias Continuation = __Dependency.Scope.Escaped
+    public typealias Escaped = __Dependency.Scope.Escaped
 
     public static var Scope: __Dependency.Scope.Type { __Dependency.Scope.self }
 

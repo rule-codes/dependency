@@ -10,7 +10,7 @@ extension __DependencyContext {
         __Dependency.Scope.mode
     }
 
-    public static var current: __DependencyValues {
+    public static var current: __Dependency.Values {
         let scoped = __Dependency.Scope.current
         let prepared = root.values.withLock { $0 }
         return prepared.map { $0.merging(scoped) } ?? scoped
@@ -23,7 +23,7 @@ extension __DependencyContext {
     // swift-linter:disable:next compound identifier
     // REASON: the name of dependency's `Dependency.Scope.escape(_:)`, which it forwards to.
     public static func withEscaped<R, E: Swift.Error>(
-        _ operation: (Dependency<Never>.Continuation) throws(E) -> R
+        _ operation: (Dependency<Never>.Escaped) throws(E) -> R
     ) throws(E) -> R {
         try __Dependency.Scope.escape(operation)
     }
@@ -32,7 +32,7 @@ extension __DependencyContext {
     // swift-linter:disable:next compound identifier
     // REASON: the name of dependency's `Dependency.Scope.escape(_:)`, which it forwards to.
     public static func withEscaped<R, E: Swift.Error>(
-        _ operation: (Dependency<Never>.Continuation) async throws(E) -> R
+        _ operation: (Dependency<Never>.Escaped) async throws(E) -> R
     ) async throws(E) -> R {
         try await __Dependency.Scope.escape(operation)
     }

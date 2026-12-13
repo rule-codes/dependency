@@ -193,9 +193,9 @@ extension __Dependency.Scope.Test.Unit {
             update: { _, _ in }
         )
 
-        try await Dependency.Preparation.with({ store in
+        try await Dependency.Preparation.with { store in
             store.set(Fixture.API.self, value: prepared)
-        }) {
+        } operation: {
             let subscripted = try await Dependency.Scope[Fixture.API.self].fetch(id: 1)
             #expect(subscripted == "Prepared result for 1")
 
@@ -211,9 +211,9 @@ extension __Dependency.Scope.Test.Unit {
             update: { _, _ in }
         )
 
-        try await Dependency.Preparation.with({ store in
+        try await Dependency.Preparation.with { store in
             store.set(Fixture.API.self, value: prepared)
-        }) {
+        } operation: {
             try await Dependency.Scope.with { values in
                 values[Fixture.API.self] = Fixture.API(
                     fetch: { _ in "Scoped" },

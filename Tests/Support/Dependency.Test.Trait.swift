@@ -5,7 +5,7 @@
     @_documentation(visibility: private)
     public struct __DependencyTestTrait: TestScoping, TestTrait, SuiteTrait {
 
-        let updateValues: @Sendable (inout __DependencyValues) -> Void
+        let updateValues: @Sendable (inout __Dependency.Values) -> Void
     }
 
     extension __DependencyTestTrait {

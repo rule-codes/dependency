@@ -143,7 +143,7 @@
 
     extension `Dependency.Test.Trait Tests`.`Nested Suite Traits` {
         @Suite(.dependency(\.simple, "outer"))
-        struct `Inner Suite with Override` {
+        struct `Edge Case` {
 
             @Test
             func `inherits outer override`() {
@@ -231,7 +231,7 @@
             }
 
             @Suite(.dependencies { $0[Lower.self] = "inner-l1" })
-            struct `Inner Suite with Override` {
+            struct `Edge Case` {
                 @Test
                 func `inner scope sees its own L1-only override, not the outer one`() {
                     #expect(Dependency<Never>.Context.current[Lower.self] == "inner-l1")

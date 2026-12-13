@@ -9,7 +9,7 @@
         }
 
         public static func dependency<Value>(
-            _ keyPath: WritableKeyPath<__DependencyValues, Value>,
+            _ keyPath: WritableKeyPath<__Dependency.Values, Value>,
             _ value: @autoclosure @escaping @Sendable () -> Value
         ) -> Self {
             // SAFETY: never mutated after init. A key path to a computed property of `Dependency.Values` is not
@@ -31,7 +31,7 @@
         }
 
         public static func dependencies(
-            _ updateValues: @escaping @Sendable (inout __DependencyValues) -> Void
+            _ updateValues: @escaping @Sendable (inout __Dependency.Values) -> Void
         ) -> Self {
             Self(updateValues: updateValues)
         }

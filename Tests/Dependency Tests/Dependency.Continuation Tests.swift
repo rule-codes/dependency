@@ -12,14 +12,14 @@ extension `__DependencyContext Tests`.Test {
 
 extension `__DependencyContext Tests`.Test.Continuation.Unit {
     @Test
-    func `Continuation is typealias for Dependency.Scope.Escaped`() {
+    func `Escaped is the type of an escaped scope`() {
 
         #expect(Bool(true))
     }
 
     @Test
     func `withEscaped provides continuation`() {
-        var capturedContinuation: Dependency<Never>.Continuation?
+        var capturedContinuation: Dependency<Never>.Escaped?
 
         Dependency<Never>.Context.withEscaped { continuation in
             capturedContinuation = continuation
@@ -49,7 +49,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
 
     @Test
     func `Continuation works outside original scope`() {
-        var savedContinuation: Dependency<Never>.Continuation?
+        var savedContinuation: Dependency<Never>.Escaped?
 
         withDependencies {
             $0[Simple.self] = "escaped"
@@ -69,8 +69,8 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
 
     @Test
     func `Multiple continuations are independent`() {
-        var continuation1: Dependency<Never>.Continuation?
-        var continuation2: Dependency<Never>.Continuation?
+        var continuation1: Dependency<Never>.Escaped?
+        var continuation2: Dependency<Never>.Escaped?
 
         withDependencies {
             $0[Simple.self] = "first"
@@ -107,7 +107,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
 extension `__DependencyContext Tests`.Test.Continuation.Integration {
     @Test
     func `Continuation with async work`() async {
-        var savedContinuation: Dependency<Never>.Continuation?
+        var savedContinuation: Dependency<Never>.Escaped?
 
         withDependencies {
             $0[Simple.self] = "async-captured"
@@ -127,7 +127,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
 
     @Test
     func `Continuation preserves mode`() {
-        var savedContinuation: Dependency<Never>.Continuation?
+        var savedContinuation: Dependency<Never>.Escaped?
 
         withDependencies(mode: .test) { _ in
         } operation: {
@@ -146,8 +146,8 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
 
     @Test
     func `Continuation with nested scopes`() {
-        var outerContinuation: Dependency<Never>.Continuation?
-        var innerContinuation: Dependency<Never>.Continuation?
+        var outerContinuation: Dependency<Never>.Escaped?
+        var innerContinuation: Dependency<Never>.Escaped?
 
         withDependencies {
             $0[Simple.self] = "outer"

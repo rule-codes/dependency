@@ -121,8 +121,8 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
         var captured1: String?
         var captured2: String?
 
-        var continuation1: Dependency<Never>.Continuation?
-        var continuation2: Dependency<Never>.Continuation?
+        var continuation1: Dependency<Never>.Escaped?
+        var continuation2: Dependency<Never>.Escaped?
 
         withDependencies {
             $0.simple = "context-1"

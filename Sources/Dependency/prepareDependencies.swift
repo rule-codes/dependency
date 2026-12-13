@@ -23,7 +23,7 @@ public func prepareDependencies<T, E: Swift.Error>(
 // swift-linter:disable:next compound identifier
 // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
 public func prepareDependencies<R, E: Swift.Error>(
-    _ update: (inout __DependencyValues) throws(E) -> R
+    _ update: (inout __Dependency.Values) throws(E) -> R
 ) throws(E) -> R {
     let root = __DependencyContext.root
     var values = root.values.withLock { $0 } ?? __Dependency.Values.empty

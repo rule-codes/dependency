@@ -30,25 +30,3 @@ extension Dependency.Test {
         )
     }
 }
-
-extension Dependency.Test {
-
-    @available(*, deprecated, renamed: "assert(mode:sourceLocation:)")
-    @inlinable
-    public static func assertMode(
-        _ expected: __DependencyContext.Mode,
-        sourceLocation: SourceLocation = #_sourceLocation
-    ) {
-        assert(mode: expected, sourceLocation: sourceLocation)
-    }
-
-    @available(*, deprecated, renamed: "assert(_:equals:sourceLocation:)")
-    @inlinable
-    public static func assertValue<V: Equatable & Sendable>(
-        _ keyPath: KeyPath<Dependency<Never>.Values, V>,
-        equals expected: V,
-        sourceLocation: SourceLocation = #_sourceLocation
-    ) {
-        assert(keyPath, equals: expected, sourceLocation: sourceLocation)
-    }
-}

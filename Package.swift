@@ -44,17 +44,10 @@ let package = Package(
         .testTarget(
             name: "Dependency Tests",
             dependencies: [
-                .target(name: "Dependency")
-            ],
-            path: "Tests/Dependency Tests"
-        ),
-        .testTarget(
-            name: "Dependency Property Tests",
-            dependencies: [
                 .target(name: "Dependency"),
                 .target(name: "Dependency Test Support"),
             ],
-            path: "Tests/Dependency Property Tests"
+            path: "Tests/Dependency Tests"
         ),
         .testTarget(
             name: "Dependency Conformance Tests",

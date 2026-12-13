@@ -6,7 +6,7 @@ import Testing
 struct `Escaping Tests` {
 
     final class Model: Sendable {
-        let continuation: Dependency<Never>.Continuation
+        let continuation: Dependency<Never>.Escaped
 
         init() {
             self.continuation = withEscapedDependencies { $0 }

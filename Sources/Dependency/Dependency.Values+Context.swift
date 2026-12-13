@@ -1,5 +1,3 @@
-public typealias __DependencyValues = __Dependency.Values
-
 extension __Dependency.Values {
     public var context: __Dependency.Scope.Mode {
         get { _mode ?? __Dependency.Scope.mode }
