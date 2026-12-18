@@ -35,6 +35,7 @@ extension __Dependency.Scope {
         if let store = __Dependency.Preparation.store {
             scope.values._preparedRef = store
         }
+        scope.values._root = scope.values._root ?? __DependencyContext.root
         return scope
     }
 }
@@ -125,16 +126,20 @@ extension __Dependency.Scope {
         operation: () throws(E) -> T
     ) throws(E) -> T {
         let scope = bound(mode: mode, modify)
-        let result: Result<T, E> = $_bound.withValue(
-            scope,
-            operation: {
-                do throws(E) {
-                    return .success(try operation())
-                } catch {
-                    return .failure(error)
+        let result: Result<T, E> = __DependencyContext.$root.withValue(
+            scope.values._root ?? __DependencyContext.root
+        ) {
+            $_bound.withValue(
+                scope,
+                operation: {
+                    do throws(E) {
+                        return .success(try operation())
+                    } catch {
+                        return .failure(error)
+                    }
                 }
-            }
-        )
+            )
+        }
         return try result.get()
     }
 
@@ -146,16 +151,20 @@ extension __Dependency.Scope {
         ) async throws(E) -> T
     {
         let scope = bound(mode: mode, modify)
-        let result: Result<T, E> = await $_bound.withValue(
-            scope,
-            operation: {
-                do throws(E) {
-                    return .success(try await operation())
-                } catch {
-                    return .failure(error)
+        let result: Result<T, E> = await __DependencyContext.$root.withValue(
+            scope.values._root ?? __DependencyContext.root
+        ) {
+            await $_bound.withValue(
+                scope,
+                operation: {
+                    do throws(E) {
+                        return .success(try await operation())
+                    } catch {
+                        return .failure(error)
+                    }
                 }
-            }
-        )
+            )
+        }
         return try result.get()
     }
 }

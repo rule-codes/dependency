@@ -16,6 +16,9 @@ extension __Dependency {
         @usableFromInline
         internal var _chosen: Bool = false
 
+        @usableFromInline
+        internal var _root: __DependencyContext.Root?
+
         @inlinable
         public init() {
             self._storage = _Storage()
@@ -72,7 +75,7 @@ extension __Dependency.Values {
             return prepared
         }
 
-        let root = __DependencyContext.root
+        let root = _root ?? __DependencyContext.root
         if let prepared = root.prepared(K.self) {
             return prepared
         }
@@ -101,7 +104,7 @@ extension __Dependency.Values {
             return prepared
         }
 
-        let root = __DependencyContext.root
+        let root = _root ?? __DependencyContext.root
         if let prepared = root.prepared(K.self) {
             return prepared
         }
@@ -134,7 +137,7 @@ extension __Dependency.Values {
             return result
         }
 
-        if let result = __DependencyContext.root.prepared(K.self, body) {
+        if let result = (_root ?? __DependencyContext.root).prepared(K.self, body) {
             return result
         }
 
@@ -230,6 +233,7 @@ extension __Dependency.Values {
         result._preparedRef = other._preparedRef ?? self._preparedRef
         result._mode = other._mode ?? self._mode
         result._chosen = other._mode != nil ? other._chosen : self._chosen
+        result._root = other._root ?? self._root
         return result
     }
 }

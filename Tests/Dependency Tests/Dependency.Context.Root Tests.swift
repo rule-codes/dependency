@@ -45,6 +45,29 @@ extension `Dependency Tests` {
 
 extension `Dependency Tests`.`A root keeps defaults` {
     @Test
+    func `Escaped values carry the root they were captured in`() {
+        let escaped = Self.root {
+            prepareDependencies { $0[Name.self] = "prepared in the root" }
+            return withEscapedDependencies { $0 }
+        }
+
+        #expect(__Dependency.Scope[Name.self] == "live")
+        #expect(escaped.yield { __Dependency.Scope[Name.self] } == "prepared in the root")
+    }
+
+    @Test
+    func `A captured scope carries the root it was captured in`() {
+        let captured = Self.root {
+            prepareDependencies { $0[Name.self] = "prepared in the root" }
+            return __Dependency.Scope.Captured()
+        }
+
+        #expect(captured.run { __Dependency.Scope[Name.self] } == "prepared in the root")
+    }
+}
+
+extension `Dependency Tests`.`A root keeps defaults` {
+    @Test
     func `A default read twice in a root is one value`() {
         Self.root {
             let first = __Dependency.Scope[Service.self]
