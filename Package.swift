@@ -45,6 +45,7 @@ let package = Package(
             name: "Dependency Tests",
             dependencies: [
                 .target(name: "Dependency"),
+                .target(name: "Dependency Foundation Integration"),
                 .target(name: "Dependency Test Support"),
             ],
             path: "Tests/Dependency Tests"
