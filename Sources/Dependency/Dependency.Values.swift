@@ -141,6 +141,9 @@ extension __Dependency.Values {
             return result
         }
 
+        // TRACKING: rule-codes/toolchain-issues#28. A non-copyable default is evaluated on each read: Swift cannot yet
+        // move the value of a static var requirement of a non-copyable type into a box, so the root cannot keep it.
+        // WHEN TO REMOVE: when #28 is fixed, keep this default in the root as `kept` keeps a copyable one.
         return switch mode {
         case .live: body(K.liveValue)
         case .preview: body(K.previewValue)

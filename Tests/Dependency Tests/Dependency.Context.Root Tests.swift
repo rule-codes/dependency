@@ -37,8 +37,27 @@ extension `Dependency Tests` {
             }
         }
 
+        struct Unique: ~Copyable, Sendable {
+            let id: Int
+        }
+
         static func root<T>(_ operation: () throws -> T) rethrows -> T {
             try __DependencyContext.$root.withValue(__DependencyContext.Root(), operation: operation)
+        }
+    }
+}
+
+extension `Dependency Tests`.`A root keeps defaults`.Unique {
+    enum Counted: Dependency.Key {
+        static let evaluations = Mutex(0)
+
+        static var liveValue: `Dependency Tests`.`A root keeps defaults`.Unique { made(1) }
+        static var testValue: `Dependency Tests`.`A root keeps defaults`.Unique { made(2) }
+        static var previewValue: `Dependency Tests`.`A root keeps defaults`.Unique { made(3) }
+
+        static func made(_ id: Int) -> `Dependency Tests`.`A root keeps defaults`.Unique {
+            evaluations.withLock { $0 += 1 }
+            return `Dependency Tests`.`A root keeps defaults`.Unique(id: id)
         }
     }
 }
@@ -174,7 +193,7 @@ extension `Dependency Tests`.`A root keeps defaults` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Readers at the same time evaluate a default once`() async {
         let root = __DependencyContext.Root()
         let clients = await __DependencyContext.$root.withValue(root) {
@@ -201,6 +220,21 @@ extension `Dependency Tests`.`A root keeps defaults` {
             let peeked = __Dependency.Scope.peek(Service.self) { $0 }
 
             #expect(peeked === kept)
+        }
+    }
+
+    // TRACKING: rule-codes/toolchain-issues#28. When Swift can box a non-copyable static var, the root keeps this
+    // default and this test expects one evaluation.
+    @Test
+    func `A non-copyable default is evaluated on each read`() {
+        Self.root {
+            let before = Unique.Counted.evaluations.withLock { $0 }
+            let first = __Dependency.Scope.peek(Unique.Counted.self) { $0.id }
+            let second = __Dependency.Scope.peek(Unique.Counted.self) { $0.id }
+
+            #expect(first == 1)
+            #expect(second == 1)
+            #expect(Unique.Counted.evaluations.withLock { $0 } - before == 2)
         }
     }
 }
