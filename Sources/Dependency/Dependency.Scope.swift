@@ -35,8 +35,14 @@ extension __Dependency.Scope {
         if let store = __Dependency.Preparation.store {
             scope.values._preparedRef = store
         }
-        scope.values._root = scope.values._root ?? __DependencyContext.root
         return scope
+    }
+
+    @usableFromInline
+    internal static var carried: __Dependency.Values {
+        var values = _current.values
+        values._root = values._root ?? __DependencyContext.root
+        return values
     }
 }
 

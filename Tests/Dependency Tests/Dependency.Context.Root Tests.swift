@@ -83,6 +83,20 @@ extension `Dependency Tests`.`A root keeps defaults` {
 
         #expect(captured.run { __Dependency.Scope[Name.self] } == "prepared in the root")
     }
+
+    @Test
+    func `Values read from the current scope follow the root they are used in`() {
+        let values = Self.root {
+            prepareDependencies { $0[Name.self] = "prepared in the first root" }
+            return __Dependency.Scope.current
+        }
+        let read = Self.root {
+            prepareDependencies { $0[Name.self] = "prepared in the second root" }
+            return __Dependency.Scope.with({ $0 = values }, operation: { __Dependency.Scope[Name.self] })
+        }
+
+        #expect(read == "prepared in the second root")
+    }
 }
 
 extension `Dependency Tests`.`A root keeps defaults` {

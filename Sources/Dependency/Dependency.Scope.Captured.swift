@@ -6,7 +6,7 @@ extension __Dependency.Scope {
 
         @inlinable
         public init() {
-            self.values = __Dependency.Scope.current
+            self.values = __Dependency.Scope.carried
         }
     }
 }

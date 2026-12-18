@@ -9,7 +9,7 @@ extension __Dependency.Scope {
 
         @usableFromInline
         internal init() {
-            self.values = __Dependency.Scope.current
+            self.values = __Dependency.Scope.carried
             self.mode = __Dependency.Scope.mode
         }
     }
