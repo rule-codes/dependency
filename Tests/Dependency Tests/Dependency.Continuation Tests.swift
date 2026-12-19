@@ -18,10 +18,10 @@ extension `__DependencyContext Tests`.Test.Continuation.Unit {
     }
 
     @Test
-    func `withEscaped provides continuation`() {
+    func `escape provides continuation`() {
         var capturedContinuation: Dependency<Never>.Escaped?
 
-        Dependency<Never>.Context.withEscaped { continuation in
+        Dependency<Never>.Context.escape { continuation in
             capturedContinuation = continuation
         }
 
@@ -37,7 +37,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         withDependencies {
             $0[Simple.self] = "captured"
         } operation: {
-            Dependency<Never>.Context.withEscaped { continuation in
+            Dependency<Never>.Context.escape { continuation in
                 continuation.yield {
                     capturedValue = Dependency<Never>.Context.current[Simple.self]
                 }
@@ -54,7 +54,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         withDependencies {
             $0[Simple.self] = "escaped"
         } operation: {
-            Dependency<Never>.Context.withEscaped { continuation in
+            Dependency<Never>.Context.escape { continuation in
                 savedContinuation = continuation
             }
         }
@@ -75,7 +75,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         withDependencies {
             $0[Simple.self] = "first"
         } operation: {
-            Dependency<Never>.Context.withEscaped { cont in
+            Dependency<Never>.Context.escape { cont in
                 continuation1 = cont
             }
         }
@@ -83,7 +83,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         withDependencies {
             $0[Simple.self] = "second"
         } operation: {
-            Dependency<Never>.Context.withEscaped { cont in
+            Dependency<Never>.Context.escape { cont in
                 continuation2 = cont
             }
         }
@@ -112,7 +112,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         withDependencies {
             $0[Simple.self] = "async-captured"
         } operation: {
-            Dependency<Never>.Context.withEscaped { continuation in
+            Dependency<Never>.Context.escape { continuation in
                 savedContinuation = continuation
             }
         }
@@ -131,7 +131,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
 
         withDependencies(mode: .test) { _ in
         } operation: {
-            Dependency<Never>.Context.withEscaped { continuation in
+            Dependency<Never>.Context.escape { continuation in
                 savedContinuation = continuation
             }
         }
@@ -152,14 +152,14 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         withDependencies {
             $0[Simple.self] = "outer"
         } operation: {
-            Dependency<Never>.Context.withEscaped { cont in
+            Dependency<Never>.Context.escape { cont in
                 outerContinuation = cont
             }
 
             withDependencies {
                 $0[Simple.self] = "inner"
             } operation: {
-                Dependency<Never>.Context.withEscaped { cont in
+                Dependency<Never>.Context.escape { cont in
                     innerContinuation = cont
                 }
             }

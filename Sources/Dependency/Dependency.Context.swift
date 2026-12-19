@@ -20,18 +20,14 @@ extension __DependencyContext {
 extension __DependencyContext {
 
     @inlinable
-    // swift-linter:disable:next compound identifier
-    // REASON: the name of dependency's `Dependency.Scope.escape(_:)`, which it forwards to.
-    public static func withEscaped<R, E: Swift.Error>(
+    public static func escape<R, E: Swift.Error>(
         _ operation: (Dependency<Never>.Escaped) throws(E) -> R
     ) throws(E) -> R {
         try __Dependency.Scope.escape(operation)
     }
 
     @inlinable
-    // swift-linter:disable:next compound identifier
-    // REASON: the name of dependency's `Dependency.Scope.escape(_:)`, which it forwards to.
-    public static func withEscaped<R, E: Swift.Error>(
+    public static func escape<R, E: Swift.Error>(
         _ operation: (Dependency<Never>.Escaped) async throws(E) -> R
     ) async throws(E) -> R {
         try await __Dependency.Scope.escape(operation)

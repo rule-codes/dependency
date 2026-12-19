@@ -6,8 +6,7 @@ extension __Dependency.Preparation {
     @safe
     public final class Store: Sendable {
 
-        // swift-linter:disable:next lock without reason
-        // REASON: the prepared values are read synchronously by every @Dependency read inside the preparation; an actor would make that read async.
+        // SAFETY: the prepared values are read synchronously by every @Dependency read inside the preparation; an actor would make that read async.
         private let storage: Mutex<[ObjectIdentifier: UnsafeRawPointer]>
 
         public init() {

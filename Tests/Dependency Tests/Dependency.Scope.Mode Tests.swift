@@ -279,9 +279,7 @@ extension __Dependency.Scope.Test.Integration {
             let result1 = try await api1.fetch(id: 1)
             #expect(result1 == "Async context")
 
-            // swift-linter:disable:next task sleep
-            // REASON: The test needs a suspension point, to check that the scope's values survive it; it waits for no other work.
-            await Task.yield()
+            await Task {}.value
 
             let api2 = Dependency.Scope.current[Fixture.API.self]
             let result2 = try await api2.fetch(id: 2)

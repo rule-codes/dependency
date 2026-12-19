@@ -7,12 +7,10 @@ extension __DependencyContext {
     @safe
     public final class Root: Sendable {
 
-        // swift-linter:disable:next lock without reason
-        // REASON: every @Dependency read looks up the prepared values synchronously; an actor would make that read async.
+        // SAFETY: every @Dependency read looks up the prepared values synchronously; an actor would make that read async.
         internal let values: Mutex<__Dependency.Values?>
 
-        // swift-linter:disable:next lock without reason
-        // REASON: every @Dependency read of a default looks up its entry synchronously; an actor would make that read async.
+        // SAFETY: every @Dependency read of a default looks up its entry synchronously; an actor would make that read async.
         internal let defaults: Mutex<[Slot: Entry]>
 
         public let mode: __Dependency.Scope.Mode

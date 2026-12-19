@@ -127,7 +127,7 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
         withDependencies {
             $0.simple = "context-1"
         } operation: {
-            Dependency<Never>.Context.withEscaped { cont in
+            Dependency<Never>.Context.escape { cont in
                 continuation1 = cont
             }
         }
@@ -135,7 +135,7 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
         withDependencies {
             $0.simple = "context-2"
         } operation: {
-            Dependency<Never>.Context.withEscaped { cont in
+            Dependency<Never>.Context.escape { cont in
                 continuation2 = cont
             }
         }

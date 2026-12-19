@@ -38,9 +38,7 @@ extension `Dependency Tests` {
         }
 
         static func snapshotAfterYield() async -> Snapshot {
-            // swift-linter:disable:next task sleep
-            // REASON: the test needs a suspension point, not the end of other work: it checks that the bindings of the scope survive a suspension.
-            await Task.yield()
+            await Task {}.value
             return snapshot()
         }
 
@@ -181,9 +179,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
                     values[Self.Number.self] = 2
                     values.isTestContext = true
                 } operation: { () async throws(Self.Failure) -> Int in
-                    // swift-linter:disable:next task sleep
-                    // REASON: the test needs a suspension point, not the end of other work: it checks that the bindings of the scope survive a suspension.
-                    await Task.yield()
+                    await Task {}.value
                     #expect(
                         Self.snapshot() == Self.Snapshot(number: 2, text: "test", testing: true)
                     )
@@ -255,9 +251,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
                         } operation: {
                             await rendezvous.arrive()
                             let first = Self.snapshot()
-                            // swift-linter:disable:next task sleep
-                            // REASON: the test needs a suspension point, not the end of other work: it checks that the bindings of the scope survive a suspension.
-                            await Task.yield()
+                            await Task {}.value
                             #expect(Self.snapshot() == first)
                             return first
                         }

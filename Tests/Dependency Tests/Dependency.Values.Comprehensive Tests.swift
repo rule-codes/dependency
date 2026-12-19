@@ -246,7 +246,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
         await withDependencies {
             $0.simple = "detached-propagated"
         } operation: {
-            let task = Dependency<Never>.Context.withEscaped { continuation in
+            let task = Dependency<Never>.Context.escape { continuation in
                 Task.detached {
                     continuation.yield {
                         Dependency<Never>.Context.current.simple

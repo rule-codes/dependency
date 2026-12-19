@@ -10,8 +10,6 @@
     extension Calendar.Key {
         public typealias Value = Calendar
 
-        // swift-linter:disable:next compound identifier
-        // REASON: `liveValue` is Dependency.Key's requirement; the lint misses the conformance inside `#if`.
         public static var liveValue: Calendar { .autoupdatingCurrent }
     }
 

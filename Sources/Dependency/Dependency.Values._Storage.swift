@@ -2,8 +2,7 @@ extension __Dependency.Values {
 
     @safe
     @usableFromInline
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: `__Dependency.Values` is a value type over this class: it copies the storage before any write (`_ensureUnique`), so a shared instance is only read, and the raw pointers it holds own immutable boxes of `Sendable` values.
+    // SAFETY: `__Dependency.Values` is a value type over this class: it copies the storage before any write (`_ensureUnique`), so a shared instance is only read, and the raw pointers it holds own immutable boxes of `Sendable` values.
     final class _Storage: @unchecked Sendable {
         @usableFromInline
         var dict: [ObjectIdentifier: UnsafeRawPointer]
