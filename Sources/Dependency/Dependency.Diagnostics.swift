@@ -1,9 +1,5 @@
 import Synchronization
 
-#if DEBUG && canImport(Testing)
-    internal import Testing
-#endif
-
 extension __Dependency {
 
     internal enum Diagnostics {}
@@ -31,24 +27,6 @@ extension __Dependency.Diagnostics {
             let first = reported.withLock { $0.insert(ObjectIdentifier(K.self)).inserted }
             if first {
                 print(message)
-            }
-        #endif
-    }
-
-    @TaskLocal
-    internal static var sink: (@Sendable (String) -> Void)?
-
-    static func writingRoot(_ root: __DependencyContext.Root) {
-        #if DEBUG && canImport(Testing)
-            guard root === __DependencyContext.Root.process, Testing.Test.current != nil else { return }
-            let message = """
-                [dependency] A test wrote a dependency to the process root, which every test without the \
-                dependency trait shares. Add the trait to the test or its suite: @Test(.dependency(\\.key, value)).
-                """
-            if let sink {
-                sink(message)
-            } else {
-                Testing.Issue.record(Testing.Comment(rawValue: message), severity: .warning)
             }
         #endif
     }
