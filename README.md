@@ -7,7 +7,6 @@ Class: atom.
 ## Products
 
 - `Dependency` (library)
-- `Dependency Foundation Integration` (library)
 - `Dependency Test Support` (library)
 
 ## Platforms
@@ -27,11 +26,6 @@ Class: atom.
 - `Dependency.Generator` (typealias)
 - `Dependency.Key` (typealias)
 - `Dependency.Values` (typealias)
-
-### Dependency_Foundation_Integration
-
-- `Calendar.Key` (enum)
-- `Calendar.Key.Value` (typealias)
 
 ### Dependency_Test_Support
 

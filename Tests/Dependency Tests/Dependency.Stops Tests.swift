@@ -1,11 +1,6 @@
 import Dependency
 import Testing
 
-#if canImport(Foundation)
-    import Foundation
-    import Dependency_Foundation_Integration
-#endif
-
 extension `Dependency Tests` {
     @Suite
     struct `The program stops where a dependency has no value to give` {
@@ -44,21 +39,6 @@ extension `Dependency Tests` {
                     }
                 }
             #endif
-        #endif
-
-        #if canImport(Foundation)
-            @Test(arguments: [
-                __DependencyContext.Mode.live, .preview, .test,
-            ])
-            func `The calendar is the autoupdating calendar in every mode`(
-                mode: __DependencyContext.Mode
-            ) {
-                withDependencies(mode: mode) { _ in
-                } operation: {
-                    let calendar = Dependency<Never>.Context.current.calendar
-                    #expect(calendar == Calendar.autoupdatingCurrent)
-                }
-            }
         #endif
     }
 }

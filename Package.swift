@@ -13,7 +13,6 @@ let package = Package(
     ],
     products: [
         .library(name: "Dependency", targets: ["Dependency"]),
-        .library(name: "Dependency Foundation Integration", targets: ["Dependency Foundation Integration"]),
         .library(name: "Dependency Test Support", targets: ["Dependency Test Support"]),
     ],
     dependencies: [
@@ -28,13 +27,6 @@ let package = Package(
             path: "Sources/Dependency"
         ),
         .target(
-            name: "Dependency Foundation Integration",
-            dependencies: [
-                .target(name: "Dependency")
-            ],
-            path: "Sources/Dependency Foundation Integration"
-        ),
-        .target(
             name: "Dependency Test Support",
             dependencies: [
                 .target(name: "Dependency")
@@ -45,7 +37,6 @@ let package = Package(
             name: "Dependency Tests",
             dependencies: [
                 .target(name: "Dependency"),
-                .target(name: "Dependency Foundation Integration"),
                 .target(name: "Dependency Test Support"),
             ],
             path: "Tests/Dependency Tests"
