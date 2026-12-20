@@ -1,5 +1,11 @@
 import Synchronization
 
+#if DEBUG && canImport(Glibc)
+    internal import Glibc
+#elseif DEBUG && canImport(Darwin)
+    internal import Darwin
+#endif
+
 extension __Dependency {
 
     internal enum Diagnostics {}
@@ -28,6 +34,14 @@ extension __Dependency.Diagnostics {
             if first {
                 print(message)
             }
+        #endif
+    }
+
+    static func writingRoot(_ root: __DependencyContext.Root) {
+        #if DEBUG && (canImport(Glibc) || canImport(Darwin))
+            guard root === __DependencyContext.Root.process else { return }
+            guard let symbol = unsafe dlsym(nil, "dependency_test_support_process_root_write") else { return }
+            unsafe unsafeBitCast(symbol, to: (@convention(c) () -> Void).self)()
         #endif
     }
 }

@@ -26,6 +26,7 @@ public func prepareDependencies<R, E: Swift.Error>(
     _ update: (inout __Dependency.Values) throws(E) -> R
 ) throws(E) -> R {
     let root = __DependencyContext.root
+    __Dependency.Diagnostics.writingRoot(root)
     var values = root.values.withLock { $0 } ?? __Dependency.Values.empty
     let result = try update(&values)
     root.values.withLock { prepared in
