@@ -99,7 +99,7 @@ extension `Scope Tests`.Test.`Edge Case` {
 }
 
 extension `Scope Tests`.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Async variant works`() async throws {
         let result = await withDependencies {
             $0[Simple.self] = "async-value"
@@ -111,7 +111,7 @@ extension `Scope Tests`.Test.Integration {
         #expect(result == "async-value")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Async with mode works`() async throws {
         withDependencies(mode: .preview) {
             $0[Simple.self] = "preview-override"
@@ -122,7 +122,7 @@ extension `Scope Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Context preserved across await points`() async throws {
         try await withDependencies {
             $0.api = API(

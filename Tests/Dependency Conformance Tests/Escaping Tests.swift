@@ -66,7 +66,7 @@ struct `Escaping Tests` {
         #expect(context == .preview)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A continuation is usable from an async yield`() async {
         let continuation = withDependencies {
             $0.greeting = "async captured"
@@ -94,7 +94,7 @@ struct `Escaping Tests` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `An escaped continuation carries values into a later task`() async {
         let continuation = withDependencies {
             $0.number = 5

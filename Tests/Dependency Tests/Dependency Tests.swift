@@ -63,7 +63,7 @@ extension `Dependency Tests`.Test.`Edge Case` {
         #expect(consumer.getSimple() == "live")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multiple property wrappers work independently`() async throws {
         let consumer = DependencyConsumer()
 
@@ -101,7 +101,7 @@ extension `Dependency Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Property wrapper preserves context across await`() async throws {
         let consumer = DependencyConsumer()
 
@@ -163,7 +163,7 @@ extension __Dependency.Values {
 }
 
 extension `Dependency Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A held Sendable key path reads the dependency`() {
         func read(_ path: some KeyPath<Dependency<Never>.Values, String> & Sendable) -> String {
             Dependency(path).wrappedValue

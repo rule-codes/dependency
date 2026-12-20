@@ -112,7 +112,7 @@ struct `Resolution Tests` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Without a scope the context is live`() async {
         let context = await Task.detached {
             Dependency<Never>.Context.current.context

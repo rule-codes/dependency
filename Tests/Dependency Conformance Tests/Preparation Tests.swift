@@ -83,7 +83,7 @@ struct `Preparation Tests` {
         #expect(number == 42)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A child task sees prepared values`() async {
         prepareDependencies {
             $0.greeting = "prepared"

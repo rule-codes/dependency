@@ -13,7 +13,7 @@ extension `__DependencyValues Tests` {
 }
 
 extension `__DependencyValues Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Subscript get uses context`() async throws {
         withDependencies(mode: .test) { _ in
 
@@ -53,7 +53,7 @@ extension `__DependencyValues Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multiple keys can be set`() async throws {
         try await withDependencies {
             $0[Simple.self] = "first"

@@ -159,7 +159,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Throws preservation in async context`() async throws {
         struct AsyncError: Swift.Error, Equatable {}
 
@@ -175,7 +175,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.`Edge Case` {
 }
 
 extension `Edge Cases Tests`.`Edge Cases`.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Actor with dependencies`() async {
         actor DependentActor {
             func getValue() -> Int {
@@ -193,7 +193,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Global actor isolated dependencies`() async {
         @MainActor
         struct MainActorType {
@@ -237,7 +237,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Concurrent access to same dependency`() async {
         let iterations = 100
 

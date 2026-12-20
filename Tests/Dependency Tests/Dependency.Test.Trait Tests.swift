@@ -123,6 +123,7 @@
             }
 
             @Test(
+                .timeLimit(.minutes(1)),
                 .dependencies {
                     $0.api = .custom
                 }

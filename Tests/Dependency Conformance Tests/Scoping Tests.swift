@@ -22,7 +22,7 @@ struct `Scoping Tests` {
         #expect(greeting == "test greeting")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `An async closure sets the values of a scope`() async {
         @Dependency(\.greeting) var greeting
         let awaited: @Sendable () async -> String = { "awaited" }
@@ -106,7 +106,7 @@ struct `Scoping Tests` {
         #expect(result == 42)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Nested async scopes override and restore across suspension points`() async {
         @Dependency(\.greeting) var greeting
         await withDependencies {

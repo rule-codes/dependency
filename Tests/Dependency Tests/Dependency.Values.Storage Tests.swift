@@ -13,7 +13,7 @@ extension __Dependency.Values {
 }
 
 extension __Dependency.Values.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Values container stores and retrieves witnesses`() async throws {
         var values = __Dependency.Values()
 
@@ -31,7 +31,7 @@ extension __Dependency.Values.Test.Unit {
         #expect(customResult == "Custom result for 1")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Test mode returns testValue by default`() async throws {
 
         let api = Dependency.Scope.with(mode: .test) {
@@ -41,7 +41,7 @@ extension __Dependency.Values.Test.Unit {
         #expect(result == "Test result for 1")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Live mode returns liveValue by default`() async throws {
 
         let api = Dependency.Scope[Fixture.API.self]
@@ -49,7 +49,7 @@ extension __Dependency.Values.Test.Unit {
         #expect(result == "Live result for 1")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Default init creates live context`() async throws {
         let values = __Dependency.Values()
 
@@ -122,7 +122,7 @@ extension __Dependency.Values.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Copyable subscript get still works`() async throws {
         let values = __Dependency.Values()
         let api = values[Fixture.API.self]
@@ -130,7 +130,7 @@ extension __Dependency.Values.Test.Unit {
         #expect(result == "Live result for 1")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Copyable subscript set still works`() async throws {
         var values = __Dependency.Values()
         values[Fixture.API.self] = Fixture.API(
@@ -194,7 +194,7 @@ extension __Dependency.Values.Test.Unit {
 }
 
 extension __Dependency.Values.Test.`Edge Case` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Overwriting a value replaces it`() async throws {
         var values = __Dependency.Values()
 
@@ -213,7 +213,7 @@ extension __Dependency.Values.Test.`Edge Case` {
         #expect(result == "Second")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multiple different keys are independent`() async throws {
         var values = __Dependency.Values()
 
@@ -316,7 +316,7 @@ extension __Dependency.Values.Test.`Edge Case` {
 }
 
 extension __Dependency.Values.Test.Performance {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Subscript access`() async throws {
         let values = __Dependency.Values()
 

@@ -33,7 +33,7 @@ struct `Capture Tests` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A dependency created in a scope keeps it in a later task`() async {
         let greeter = withDependencies {
             $0.greeting = "created"

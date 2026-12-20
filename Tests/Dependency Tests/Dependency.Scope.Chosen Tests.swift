@@ -132,7 +132,7 @@ extension `Dependency Tests`.`A scope says which mode was set` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `The root of the process is the root where none is bound`() async {
         let unbound = await Task.detached { __DependencyContext.root }.value
         #expect(unbound === __DependencyContext.Root.process)

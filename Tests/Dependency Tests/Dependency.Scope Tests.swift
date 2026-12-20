@@ -166,7 +166,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
         #expect(Self.snapshot() == Self.live)
     }
 
-    @Test(arguments: [false, true])
+    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
     func `Asynchronous typed results and failures restore the parent after suspension`(
         _ fails: Bool
     ) async {
@@ -198,7 +198,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
         #expect(Self.snapshot() == Self.live)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Structured child tasks inherit bindings across suspension`() async {
         await Dependency.Scope.with { values in
             values[Self.Number.self] = 42
@@ -217,7 +217,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
         #expect(Self.snapshot() == Self.live)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Detached tasks start with defaults even inside a testing scope`() async {
         await Dependency.Scope.with { values in
             values[Self.Number.self] = 42
@@ -232,7 +232,7 @@ extension `Dependency Tests`.`Scopes isolate dependency bindings` {
         #expect(Self.snapshot() == Self.live)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Concurrent child overrides stay isolated while all scopes are active`() async {
         let rendezvous = Self.Rendezvous(participants: 8)
         await Dependency.Scope.with { values in
