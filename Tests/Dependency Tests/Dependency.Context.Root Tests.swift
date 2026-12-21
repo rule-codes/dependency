@@ -29,10 +29,10 @@ extension `Dependency Tests` {
         }
 
         enum Counted: Dependency.Key {
-            static let evaluations = Mutex(0)
+            static let evaluations = Atomic<Int>(0)
 
             static var liveValue: Client {
-                evaluations.withLock { $0 += 1 }
+                evaluations.add(1, ordering: .sequentiallyConsistent)
                 return Client("counted")
             }
         }
@@ -49,14 +49,14 @@ extension `Dependency Tests` {
 
 extension `Dependency Tests`.`A root keeps defaults`.Unique {
     enum Counted: Dependency.Key {
-        static let evaluations = Mutex(0)
+        static let evaluations = Atomic<Int>(0)
 
         static var liveValue: `Dependency Tests`.`A root keeps defaults`.Unique { made(1) }
         static var testValue: `Dependency Tests`.`A root keeps defaults`.Unique { made(2) }
         static var previewValue: `Dependency Tests`.`A root keeps defaults`.Unique { made(3) }
 
         static func made(_ id: Int) -> `Dependency Tests`.`A root keeps defaults`.Unique {
-            evaluations.withLock { $0 += 1 }
+            evaluations.add(1, ordering: .sequentiallyConsistent)
             return `Dependency Tests`.`A root keeps defaults`.Unique(id: id)
         }
     }
@@ -221,7 +221,7 @@ extension `Dependency Tests`.`A root keeps defaults` {
             }
         }
 
-        #expect(Counted.evaluations.withLock { $0 } == 1)
+        #expect(Counted.evaluations.load(ordering: .sequentiallyConsistent) == 1)
         #expect(clients.allSatisfy { $0 === clients[0] })
     }
 }
@@ -242,13 +242,13 @@ extension `Dependency Tests`.`A root keeps defaults` {
     @Test
     func `A non-copyable default is evaluated on each read`() {
         Self.root {
-            let before = Unique.Counted.evaluations.withLock { $0 }
+            let before = Unique.Counted.evaluations.load(ordering: .sequentiallyConsistent)
             let first = __Dependency.Scope.peek(Unique.Counted.self) { $0.id }
             let second = __Dependency.Scope.peek(Unique.Counted.self) { $0.id }
 
             #expect(first == 1)
             #expect(second == 1)
-            #expect(Unique.Counted.evaluations.withLock { $0 } - before == 2)
+            #expect(Unique.Counted.evaluations.load(ordering: .sequentiallyConsistent) - before == 2)
         }
     }
 }

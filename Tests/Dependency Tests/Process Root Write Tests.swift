@@ -10,6 +10,7 @@ import Testing
         struct `Process Root` {
 
             private static func messages(during body: () -> Void) -> [String] {
+                // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
                 let messages = Mutex<[String]>([])
                 `Process Root Write`.$sink.withValue(
                     { message in messages.withLock { $0.append(message) } },
@@ -32,6 +33,7 @@ import Testing
 
             @Test
             func `A write outside a test is not warned`() async {
+                // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
                 let messages = Mutex<[String]>([])
                 await Task.detached {
                     `Process Root Write`.$sink.withValue(
