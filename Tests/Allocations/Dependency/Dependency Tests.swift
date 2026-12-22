@@ -71,9 +71,6 @@
             Self.record("__Dependency.Scope.subscript(_: K.Type)", expected: 1) {
                 Benchmark.consume(__Dependency.Scope[Counted.self])
             }
-            Self.record("__Dependency.Scope.value(_:)", expected: 1) {
-                Benchmark.consume(__Dependency.Scope.value(Counted.self))
-            }
             Self.record("__Dependency.Scope.peek(_: K.Type, _: (borrowing K.Value) -> R)", expected: 1) {
                 Benchmark.consume(__Dependency.Scope.peek(Counted.self) { $0 })
             }
@@ -106,19 +103,10 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `the root and the stack take a key`() async {
+        func `the root takes a key`() async {
             let root = __DependencyContext.Root(mode: .test)
             Self.record("__DependencyContext.Root.keeps(_:mode:)", expected: 0) {
                 Benchmark.consume(root.keeps(CountedTest.self, mode: .test))
-            }
-            Self.record("__Dependency.Resolution.Stack.push(_: K.Type, mode: __Dependency.Scope.Mode, operation: () -> Result<T, __Dependency.Resolution.Error>)", expected: 2) {
-                Benchmark.consume(__Dependency.Resolution.Stack.push(Counted.self, mode: .test) { .success(1) })
-            }
-            await Self.record("__Dependency.Resolution.Stack.push(_: K.Type, mode: __Dependency.Scope.Mode, operation: () async -> Result<T, __Dependency.Resolution.Error>)", expected: 2) {
-                Benchmark.consume(await __Dependency.Resolution.Stack.push(Counted.self, mode: .test) { .success(1) })
-            }
-            Self.record("__Dependency.Resolution.Trace.init(stack:mode:)", expected: 1) {
-                Benchmark.consume(__Dependency.Resolution.Trace(stack: [], mode: .test))
             }
         }
 

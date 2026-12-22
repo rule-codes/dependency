@@ -1,5 +1,5 @@
 @propertyWrapper
-@frozen public struct Dependency<Value>: Sendable {
+@frozen public struct Dependency<Value> {
     @usableFromInline
     internal let read: @Sendable (__Dependency.Values) -> Value
 

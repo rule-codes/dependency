@@ -1,7 +1,7 @@
 internal import _Concurrency
 extension __Dependency {
 
-    @frozen public struct Scope: Sendable {
+    @frozen public struct Scope {
 
         public var values: Values
 
@@ -74,13 +74,6 @@ extension __Dependency.Scope {
     where K.Value: Copyable & Escapable {
         let scope = _current
         return scope.values.value(for: key, mode: scope.mode)
-    }
-
-    public static func value<K: __Dependency.Key>(
-        _ key: K.Type
-    ) -> Result<K.Value, __Dependency.Resolution.Error> where K.Value: Copyable & Escapable {
-        let scope = _current
-        return .success(scope.values.value(for: key, mode: scope.mode))
     }
 
     public static func peek<K: __Dependency.Key, R>(

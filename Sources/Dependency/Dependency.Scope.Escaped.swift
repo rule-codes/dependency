@@ -1,6 +1,6 @@
 extension __Dependency.Scope {
 
-    @frozen public struct Escaped: Sendable {
+    @frozen public struct Escaped {
         @usableFromInline
         internal let values: __Dependency.Values
 

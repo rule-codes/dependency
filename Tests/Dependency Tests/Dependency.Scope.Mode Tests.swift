@@ -81,42 +81,11 @@ extension __Dependency.Scope.Test.Unit {
         }
     }
 
-    @Test
-    func `Resolution stack accepts a noncopyable nonescapable witness value`() {
-        let result = __Dependency.Resolution.Stack.push(
-            Fixture.Scoped.Provider.self,
-            mode: .live
-        ) {
-            .success(__Dependency.Resolution.Stack.current)
-        }
-
-        switch result {
-        case .success(let stack):
-            #expect(stack.keys.count == 1)
-
-        case .failure(let error):
-            Issue.record("Expected a pushed resolution stack, got \(error)")
-        }
-    }
-
     @Test(.timeLimit(.minutes(1)))
     func `Copyable Context subscript still works`() async throws {
         let api = Dependency.Scope[Fixture.API.self]
         let result = try await api.fetch(id: 1)
         #expect(result == "Live result for 1")
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `Copyable Context value still works`() async throws {
-        let result = Dependency.Scope.value(Fixture.API.self)
-        switch result {
-        case .success(let api):
-            let fetchResult = try await api.fetch(id: 1)
-            #expect(fetchResult == "Live result for 1")
-
-        case .failure:
-            Issue.record("Expected success")
-        }
     }
 }
 
