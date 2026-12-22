@@ -43,9 +43,7 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
 
         async let first = Task.detached { read() }.value
         async let second = Task.detached {
-            while !Slow.entered.load(ordering: .sequentiallyConsistent) {
-                await Task.yield()
-            }
+            while !Slow.entered.load(ordering: .sequentiallyConsistent) {}
             Slow.waiting.store(true, ordering: .sequentiallyConsistent)
             return read()
         }.value
