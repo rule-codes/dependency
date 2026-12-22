@@ -4,6 +4,14 @@ Use this package when your code reaches collaborators such as API clients, clock
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/dependency", branch: "main")`
+- `.product(name: "Dependency", package: "dependency")`
+- `.product(name: "Dependency Test Support", package: "dependency")`
+
 ## Products
 
 - `Dependency` (library)
@@ -22,7 +30,7 @@ Class: atom.
 ### Dependency
 
 - `Dependency` (struct)
-- `Dependency.Continuation` (typealias)
+- `Dependency.Escaped` (typealias)
 - `Dependency.Generator` (typealias)
 - `Dependency.Key` (typealias)
 - `Dependency.Values` (typealias)
@@ -30,3 +38,4 @@ Class: atom.
 ### Dependency_Test_Support
 
 - `Dependency.Test` (enum)
+- `Process Root Write` (enum)
