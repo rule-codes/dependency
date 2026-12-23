@@ -19,12 +19,14 @@ import Testing
                 return messages.withLock { $0 }
             }
 
-            @Test
-            func `A test without the trait that writes to the process root is warned`() {
-                let warned = Self.messages { prepareDependencies { _ in } }
-                #expect(warned.count == 1)
-                #expect(warned.first?.contains("dependency trait") == true)
-            }
+            #if canImport(Glibc) || canImport(Darwin)
+                @Test
+                func `A test without the trait that writes to the process root is warned`() {
+                    let warned = Self.messages { prepareDependencies { _ in } }
+                    #expect(warned.count == 1)
+                    #expect(warned.first?.contains("dependency trait") == true)
+                }
+            #endif
 
             @Test(.dependency(\.simple, "trait"))
             func `A test with the trait that writes dependencies is not warned`() {
