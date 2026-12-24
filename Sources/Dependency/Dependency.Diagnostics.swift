@@ -40,7 +40,13 @@ extension __Dependency.Diagnostics {
     static func writingRoot(_ root: __DependencyContext.Root) {
         #if DEBUG && (canImport(Glibc) || canImport(Darwin))
             guard root === __DependencyContext.Root.process else { return }
-            guard let symbol = unsafe dlsym(nil, "dependency_test_support_process_root_write") else { return }
+            // SAFETY: dlsym only looks a name up. RTLD_DEFAULT, every loaded image, is nil on Glibc and -2 on Darwin, where the macro is not imported.
+            #if canImport(Glibc)
+                let everyImage = 0
+            #else
+                let everyImage = -2
+            #endif
+            guard let symbol = unsafe dlsym(UnsafeMutableRawPointer(bitPattern: everyImage), "dependency_test_support_process_root_write") else { return }
             unsafe unsafeBitCast(symbol, to: (@convention(c) () -> Void).self)()
         #endif
     }
