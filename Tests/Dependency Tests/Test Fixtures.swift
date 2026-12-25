@@ -57,6 +57,18 @@ extension Fixture.Unique.Token {
 }
 
 extension Fixture {
+    final class Object: Sendable {}
+}
+
+extension Fixture.Object {
+    enum Provider: Dependency.Key {}
+}
+
+extension Fixture.Object.Provider {
+    static var liveValue: Fixture.Object? { nil }
+}
+
+extension Fixture {
     struct Scoped: ~Copyable, ~Escapable, Sendable {
         let id: Int
     }

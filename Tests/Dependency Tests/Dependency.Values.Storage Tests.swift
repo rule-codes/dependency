@@ -240,6 +240,34 @@ extension __Dependency.Values.Test.`Edge Case` {
     }
 
     @Test
+    func `A stored value lives until it is replaced or its last container goes`() {
+        weak var first: Fixture.Object?
+        weak var second: Fixture.Object?
+        do {
+            var values = __Dependency.Values()
+            do {
+                let object = Fixture.Object()
+                first = object
+                values[Fixture.Object.Provider.self] = object
+            }
+            let copy = values
+            do {
+                let object = Fixture.Object()
+                second = object
+                values[Fixture.Object.Provider.self] = object
+            }
+            withExtendedLifetime(copy) {
+                #expect(first != nil)
+            }
+            withExtendedLifetime(values) {
+                #expect(second != nil)
+            }
+        }
+        #expect(first == nil)
+        #expect(second == nil)
+    }
+
+    @Test
     func `Multiple noncopyable keys are independent`() {
         var values = __Dependency.Values()
 

@@ -83,14 +83,8 @@ extension __DependencyContext.Root {
         _ key: K.Type,
         _ body: (borrowing K.Value) -> R
     ) -> R? where K.Value: ~Copyable & Escapable {
-        guard let prepared = values.withLock({ $0 }),
-            let pointer = unsafe prepared._storage.dict[ObjectIdentifier(K.self)]
-        else { return nil }
-        return body(
-            unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(pointer)
-                .takeUnretainedValue()
-                .value
-        )
+        guard let box = values.withLock({ $0 })?.box(key) else { return nil }
+        return body(box.value)
     }
 
     internal func kept<K: __Dependency.Key.Test>(

@@ -76,6 +76,19 @@
             }
         }
 
+        @Test(.timeLimit(.minutes(1)))
+        func `a scope that sets a value makes its box and its table`() async {
+            // CEILING: the value is kept in a box, an object, and the scope has its own table of boxes.
+            Self.record(
+                "__Dependency.Scope.with(mode: Mode?, _: (inout __Dependency.Values) -> Void, operation: () throws(E) -> T)",
+                expected: 2
+            ) { Benchmark.consume(__Dependency.Scope.with({ $0[Counted.self] = 2 }, operation: { 1 })) }
+            await Self.record(
+                "__Dependency.Scope.with(mode: Mode?, _: (inout __Dependency.Values) -> Void, operation: () async throws(E) -> T)",
+                expected: 2
+            ) { Benchmark.consume(await __Dependency.Scope.with({ $0[Counted.self] = 2 }, operation: { 1 })) }
+        }
+
         @Test
         func `the strict and test keys give their test values`() {
             Self.record("__DependencyKeyTest.testValue", expected: 0) { Benchmark.consume(CountedTest.testValue) }

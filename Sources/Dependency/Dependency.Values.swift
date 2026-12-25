@@ -5,7 +5,7 @@ extension __Dependency {
     @frozen public struct Values {
 
         @usableFromInline
-        internal var _storage: _Storage
+        internal var _stored: [ObjectIdentifier: any AnyObject & Sendable]
 
         @usableFromInline
         internal var _preparedRef: __Dependency.Preparation.Store?
@@ -21,14 +21,14 @@ extension __Dependency {
 
         @inlinable
         public init() {
-            self._storage = _Storage()
+            self._stored = [:]
             self._preparedRef = nil
             self._mode = nil
         }
 
         @usableFromInline
         internal init(preparedStore: __Dependency.Preparation.Store?) {
-            self._storage = _Storage()
+            self._stored = [:]
             self._preparedRef = preparedStore
             self._mode = nil
         }
@@ -37,38 +37,25 @@ extension __Dependency {
 
 extension __Dependency.Values {
 
-    @inlinable
-    package mutating func _ensureUnique() {
-        if !isKnownUniquelyReferenced(&_storage) {
-            let newStorage = _Storage()
-
-            var iter = unsafe _storage.dict.makeIterator()
-            while let (key, ptr) = unsafe iter.next() {
-                _ = unsafe Unmanaged<AnyObject>.fromOpaque(ptr).retain()
-                unsafe newStorage.set(ptr, for: key)
-            }
-            _storage = newStorage
-        }
+    @usableFromInline
+    internal func box<K: __Dependency.Key.Test>(_ key: K.Type) -> Ownership.Immutable<K.Value>?
+    where K.Value: ~Copyable & Escapable {
+        guard let box = _stored[ObjectIdentifier(K.self)] else { return nil }
+        // SAFETY: every write of `_stored` puts an `Ownership.Immutable<K.Value>` under the identifier of `K`.
+        return unsafe unsafeDowncast(box, to: Ownership.Immutable<K.Value>.self)
     }
 
     @usableFromInline
     internal func stored<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
-        guard let ptr = unsafe _storage.dict[ObjectIdentifier(K.self)] else { return nil }
-        return unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-            .takeUnretainedValue()
-            .value
+        box(key)?.value
     }
 
     @usableFromInline
     internal func value<K: __Dependency.Key>(for key: K.Type, mode: __Dependency.Scope.Mode) -> K.Value
     where K.Value: Copyable & Escapable {
-        let id = ObjectIdentifier(K.self)
-
-        if let ptr = unsafe _storage.dict[id] {
-            return unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-                .takeUnretainedValue()
-                .value
+        if let stored = stored(key) {
+            return stored
         }
 
         if let prepared = _preparedRef?.get(K.self) {
@@ -92,12 +79,8 @@ extension __Dependency.Values {
     @usableFromInline
     internal func value<K: __Dependency.Key.Test>(for key: K.Type, mode: __Dependency.Scope.Mode) -> K.Value
     where K.Value: Copyable & Escapable {
-        let id = ObjectIdentifier(K.self)
-
-        if let ptr = unsafe _storage.dict[id] {
-            return unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-                .takeUnretainedValue()
-                .value
+        if let stored = stored(key) {
+            return stored
         }
 
         if let prepared = _preparedRef?.get(K.self) {
@@ -123,14 +106,8 @@ extension __Dependency.Values {
         mode: __Dependency.Scope.Mode,
         _ body: (borrowing K.Value) -> R
     ) -> R where K.Value: ~Copyable & Escapable {
-        let id = ObjectIdentifier(K.self)
-
-        if let ptr = unsafe _storage.dict[id] {
-            return body(
-                unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-                    .takeUnretainedValue()
-                    .value
-            )
+        if let box = box(key) {
+            return body(box.value)
         }
 
         if let result = _preparedRef?.peek(K.self, body) {
@@ -172,16 +149,7 @@ extension __Dependency.Values {
             return _scope { __Dependency.Scope[key] }
         }
         set {
-            _ensureUnique()
-            let id = ObjectIdentifier(K.self)
-
-            if let oldPtr = unsafe _storage.dict[id] {
-                unsafe Unmanaged<AnyObject>.fromOpaque(oldPtr).release()
-            }
-
-            let box = Ownership.Immutable(newValue)
-            let ptr = unsafe UnsafeRawPointer(Unmanaged.passRetained(box).toOpaque())
-            unsafe _storage.set(ptr, for: id)
+            _stored[ObjectIdentifier(K.self)] = Ownership.Immutable(newValue)
         }
     }
 
@@ -193,46 +161,22 @@ extension __Dependency.Values {
             return _scope { __Dependency.Scope[key] }
         }
         set {
-            _ensureUnique()
-            let id = ObjectIdentifier(K.self)
-
-            if let oldPtr = unsafe _storage.dict[id] {
-                unsafe Unmanaged<AnyObject>.fromOpaque(oldPtr).release()
-            }
-
-            let box = Ownership.Immutable(newValue)
-            let ptr = unsafe UnsafeRawPointer(Unmanaged.passRetained(box).toOpaque())
-            unsafe _storage.set(ptr, for: id)
+            _stored[ObjectIdentifier(K.self)] = Ownership.Immutable(newValue)
         }
     }
 
     public mutating func set<K: __Dependency.Key>(_ key: K.Type, _ value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
-        _ensureUnique()
-        let id = ObjectIdentifier(K.self)
-
-        if let oldPtr = unsafe _storage.dict[id] {
-            unsafe Unmanaged<AnyObject>.fromOpaque(oldPtr).release()
-        }
-
-        let box = Ownership.Immutable(value)
-        let ptr = unsafe UnsafeRawPointer(Unmanaged.passRetained(box).toOpaque())
-        unsafe _storage.set(ptr, for: id)
+        _stored[ObjectIdentifier(K.self)] = Ownership.Immutable(value)
     }
 
-    @safe
     public func merging(_ other: __Dependency.Values) -> __Dependency.Values {
-        var result: __Dependency.Values
-        if unsafe other._storage.dict.isEmpty {
-            result = self
-        } else if unsafe _storage.dict.isEmpty {
-            result = other
+        var result = self
+        if _stored.isEmpty {
+            result._stored = other._stored
         } else {
-            result = __Dependency.Values()
-            result._storage.copyFrom(_storage)
-            result._storage.copyFrom(other._storage)
+            result._stored.merge(other._stored) { _, new in new }
         }
-
         result._preparedRef = other._preparedRef ?? self._preparedRef
         result._mode = other._mode ?? self._mode
         result._chosen = other._mode != nil ? other._chosen : self._chosen
@@ -268,6 +212,6 @@ extension __Dependency.Values {
 extension __Dependency.Values {
 
     public func contains<K: __Dependency.Key.Test>(_ key: K.Type) -> Bool {
-        unsafe _storage.dict[ObjectIdentifier(K.self)] != nil
+        _stored[ObjectIdentifier(K.self)] != nil
     }
 }
