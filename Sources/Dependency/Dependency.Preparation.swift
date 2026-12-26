@@ -1,7 +1,7 @@
 internal import _Concurrency
 extension __Dependency {
 
-    @frozen public enum Preparation {}
+    public enum Preparation {}
 }
 
 extension __Dependency.Preparation {

@@ -1,1 +1,1 @@
-@frozen public enum __DependencyGenerator: Sendable {}
+public enum __DependencyGenerator: Sendable {}
