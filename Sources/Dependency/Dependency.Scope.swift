@@ -125,7 +125,7 @@ extension __Dependency.Scope {
         operation: () throws(E) -> T
     ) throws(E) -> T {
         let scope = bound(mode: mode, modify)
-        return try __DependencyContext.$root.bind(scope.values._root ?? __DependencyContext.root) {
+        return try (scope.values._root ?? __DependencyContext.root).bound {
             $_bound.bind(scope) { Result<T, E>(running: operation) }
         }.unwrapped()
     }
@@ -138,7 +138,7 @@ extension __Dependency.Scope {
         ) async throws(E) -> T
     {
         let scope = bound(mode: mode, modify)
-        return try await __DependencyContext.$root.withValue(scope.values._root ?? __DependencyContext.root) {
+        return try await (scope.values._root ?? __DependencyContext.root).bound {
             await $_bound.withValue(scope) { () async -> Result<T, E> in
                 do throws(E) {
                     return .success(try await operation())

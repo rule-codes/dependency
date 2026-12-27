@@ -39,9 +39,7 @@ extension __DependencyContext.Root {
     private static var evaluating: [Evaluation] = []
 
     public func keeps<K: __Dependency.Key.Test>(_ key: K.Type, mode: __Dependency.Scope.Mode) -> Bool {
-        defaults.withLock { entries in
-            if case .kept = entries[Slot(key: ObjectIdentifier(K.self), mode: mode)] { true } else { false }
-        }
+        kept(Slot(key: ObjectIdentifier(K.self), mode: mode)) != nil
     }
 
     public func clear() {
@@ -55,6 +53,24 @@ extension __DependencyContext.Root {
         }
     }
 
+    private func kept(_ slot: Slot) -> (any AnyObject & Sendable)? {
+        defaults.withLock { entries in
+            if case .kept(let object) = entries[slot] { object } else { nil }
+        }
+    }
+
+    internal func bound<T>(_ operation: () -> T) -> T {
+        guard self !== __DependencyContext.root else { return operation() }
+        return __DependencyContext.$root.bind(self, operation)
+    }
+
+    nonisolated(nonsending)
+        internal func bound<T>(_ operation: nonisolated(nonsending) () async -> T) async -> T
+    {
+        guard self !== __DependencyContext.root else { return await operation() }
+        return await __DependencyContext.$root.withValue(self, operation: operation)
+    }
+
     internal func prepared<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
         values.withLock { $0 }?.stored(key)
@@ -66,6 +82,13 @@ extension __DependencyContext.Root {
     ) -> R? where K.Value: ~Copyable & Escapable {
         guard let box = values.withLock({ $0 })?.box(key) else { return nil }
         return body(box.value)
+    }
+
+    internal func kept<K: __Dependency.Key.Test>(
+        _ key: K.Type,
+        mode: __Dependency.Scope.Mode
+    ) -> Ownership.Immutable<K.Value>? where K.Value: Copyable & Escapable {
+        kept(Slot(key: ObjectIdentifier(K.self), mode: mode)).map { __Dependency.Values.unboxed($0, key) }
     }
 
     internal func kept<K: __Dependency.Key.Test>(

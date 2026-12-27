@@ -171,6 +171,77 @@ extension `Dependency Tests`.`A root keeps defaults` {
     }
 
     @Test
+    func `Values read the default kept in the root they carry, not in the one they are read in`() {
+        let (carried, kept) = Self.root { (__Dependency.Scope.Captured().values, __Dependency.Scope[Service.self]) }
+        Self.root {
+            let here = __Dependency.Scope[Service.self]
+
+            #expect(carried[Service.self] === kept)
+            #expect(__Dependency.Values()[Service.self] === here)
+            #expect(here !== kept)
+        }
+    }
+
+    @Test
+    func `Values read the default kept for their own mode`() {
+        Self.root {
+            let live = __Dependency.Scope[Service.self]
+            var values = __Dependency.Values.test
+            let test = values[Service.self]
+
+            #expect(test.name == "test")
+            #expect(values[Service.self] === test)
+            values.mode = .live
+            #expect(values[Service.self] === live)
+            values.mode = nil
+            #expect(values[Service.self] === live)
+        }
+    }
+
+    @Test
+    func `Values evaluate a default in a scope of their own`() {
+        Self.root {
+            var values = __Dependency.Values()
+            values[Name.self] = "of the values"
+            let greeting = __Dependency.Scope.with({ $0[Name.self] = "of the scope" }, operation: { values[Greeting.self] })
+
+            #expect(greeting.name == "hello of the values")
+            #expect(__Dependency.Scope[Greeting.self] === greeting)
+        }
+    }
+
+    @Test
+    func `Values read a prepared value before a kept default, the innermost preparation first`() {
+        Self.root {
+            let values = __Dependency.Values()
+            #expect(values[Prepared.self].name == "live")
+            prepareDependencies { $0[Prepared.self] = Client("in the root") }
+            #expect(values[Prepared.self].name == "in the root")
+            let innermost = prepareDependencies {
+                $0.set(Prepared.self, value: Client("in the preparation"))
+            } operation: {
+                values[Prepared.self].name
+            }
+            #expect(innermost == "in the preparation")
+        }
+    }
+
+    @Test
+    func `A scope inside a carried root goes back to the root around it`() {
+        let carried = Self.root { __Dependency.Scope.Captured() }
+        Self.root {
+            let around = __DependencyContext.root
+            let inner = carried.run {
+                (__DependencyContext.root, __Dependency.Scope.with { __DependencyContext.root })
+            }
+
+            #expect(inner.0 !== around)
+            #expect(inner.1 === inner.0)
+            #expect(__DependencyContext.root === around)
+        }
+    }
+
+    @Test
     func `A scope that sets another key reads the same kept default`() {
         Self.root {
             let outer = __Dependency.Scope[Service.self]

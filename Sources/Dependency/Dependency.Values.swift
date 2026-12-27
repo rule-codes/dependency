@@ -59,22 +59,27 @@ extension __Dependency.Values {
     }
 
     @usableFromInline
+    internal func provided<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
+    where K.Value: Copyable & Escapable {
+        stored(key)
+            ?? (__Dependency.Preparation.store ?? _preparedRef)?.get(key)
+            ?? (_root ?? __DependencyContext.root).prepared(key)
+    }
+
+    @usableFromInline
+    internal func kept<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
+    where K.Value: Copyable & Escapable {
+        (_root ?? __DependencyContext.root).kept(key, mode: context)?.value
+    }
+
+    @usableFromInline
     internal func value<K: __Dependency.Key>(for key: K.Type, mode: __Dependency.Scope.Mode) -> K.Value
     where K.Value: Copyable & Escapable {
-        if let stored = stored(key) {
-            return stored
+        if let provided = provided(key) {
+            return provided
         }
 
-        if let prepared = _preparedRef?.get(K.self) {
-            return prepared
-        }
-
-        let root = _root ?? __DependencyContext.root
-        if let prepared = root.prepared(K.self) {
-            return prepared
-        }
-
-        return root.kept(K.self, mode: mode) {
+        return (_root ?? __DependencyContext.root).kept(K.self, mode: mode) {
             switch mode {
             case .live: K.liveValue
             case .preview: K.previewValue
@@ -86,23 +91,14 @@ extension __Dependency.Values {
     @usableFromInline
     internal func value<K: __Dependency.Key.Test>(for key: K.Type, mode: __Dependency.Scope.Mode) -> K.Value
     where K.Value: Copyable & Escapable {
-        if let stored = stored(key) {
-            return stored
-        }
-
-        if let prepared = _preparedRef?.get(K.self) {
-            return prepared
-        }
-
-        let root = _root ?? __DependencyContext.root
-        if let prepared = root.prepared(K.self) {
-            return prepared
+        if let provided = provided(key) {
+            return provided
         }
 
         if mode == .live {
             __Dependency.Diagnostics.testDefaultServedInLive(K.self)
         }
-        return root.kept(K.self, mode: mode) {
+        return (_root ?? __DependencyContext.root).kept(K.self, mode: mode) {
             mode == .preview ? K.previewValue : K.testValue
         }.value
     }
@@ -152,7 +148,7 @@ extension __Dependency.Values {
     public subscript<K: __Dependency.Key>(key: K.Type) -> K.Value
     where K.Value: Copyable & Escapable {
         get {
-            if let stored = stored(key) { return stored }
+            if let found = provided(key) ?? kept(key) { return found }
             return _scope { __Dependency.Scope[key] }
         }
         set {
@@ -164,7 +160,7 @@ extension __Dependency.Values {
     public subscript<K: __Dependency.Key.Test>(key: K.Type) -> K.Value
     where K.Value: Copyable & Escapable {
         get {
-            if let stored = stored(key) { return stored }
+            if let found = provided(key) ?? (context == .live ? nil : kept(key)) { return found }
             return _scope { __Dependency.Scope[key] }
         }
         set {
