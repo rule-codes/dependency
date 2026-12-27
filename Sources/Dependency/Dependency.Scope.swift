@@ -125,21 +125,9 @@ extension __Dependency.Scope {
         operation: () throws(E) -> T
     ) throws(E) -> T {
         let scope = bound(mode: mode, modify)
-        let result: Result<T, E> = __DependencyContext.$root.withValue(
-            scope.values._root ?? __DependencyContext.root
-        ) {
-            $_bound.withValue(
-                scope,
-                operation: {
-                    do throws(E) {
-                        return .success(try operation())
-                    } catch {
-                        return .failure(error)
-                    }
-                }
-            )
-        }
-        return try result.get()
+        return try __DependencyContext.$root.bind(scope.values._root ?? __DependencyContext.root) {
+            $_bound.bind(scope) { Result<T, E>(running: operation) }
+        }.unwrapped()
     }
 
     nonisolated(nonsending)
@@ -150,20 +138,14 @@ extension __Dependency.Scope {
         ) async throws(E) -> T
     {
         let scope = bound(mode: mode, modify)
-        let result: Result<T, E> = await __DependencyContext.$root.withValue(
-            scope.values._root ?? __DependencyContext.root
-        ) {
-            await $_bound.withValue(
-                scope,
-                operation: {
-                    do throws(E) {
-                        return .success(try await operation())
-                    } catch {
-                        return .failure(error)
-                    }
+        return try await __DependencyContext.$root.withValue(scope.values._root ?? __DependencyContext.root) {
+            await $_bound.withValue(scope) { () async -> Result<T, E> in
+                do throws(E) {
+                    return .success(try await operation())
+                } catch {
+                    return .failure(error)
                 }
-            )
-        }
-        return try result.get()
+            }
+        }.unwrapped()
     }
 }

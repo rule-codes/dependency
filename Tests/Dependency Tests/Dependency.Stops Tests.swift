@@ -38,6 +38,18 @@ extension `Dependency Tests` {
                         _ = Dependency<Never>.Context.current[Trial.self]
                     }
                 }
+            #else
+                @Test(.timeLimit(.minutes(1)))
+                func `A test only key read in live mode without an override is named once in a release build`() async {
+                    let result = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+                        _ = Dependency<Never>.Context.current[Trial.self]
+                        _ = Dependency<Never>.Context.current[Trial.self]
+                        _ = Dependency<Never>.Context.current[Trial.self]
+                    }
+                    let output = String(decoding: result?.standardOutputContent ?? [], as: UTF8.self)
+
+                    #expect(output.split(separator: "Test default served in live mode: key 'Trial'").count == 2)
+                }
             #endif
         #endif
     }

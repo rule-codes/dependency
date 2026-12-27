@@ -4,7 +4,6 @@ public import _Concurrency
 
 extension __DependencyContext {
 
-    @safe
     public final class Root: Sendable {
 
         // SAFETY: every @Dependency read looks up the prepared values synchronously; an actor would make that read async.
@@ -19,15 +18,6 @@ extension __DependencyContext {
             self.mode = mode
             self.values = Mutex(nil)
             self.defaults = Mutex([:])
-        }
-
-        deinit {
-            let entries = defaults.withLock { $0 }
-            for entry in entries.values {
-                if case .kept(let address) = entry, let pointer = unsafe UnsafeRawPointer(bitPattern: address) {
-                    unsafe Unmanaged<AnyObject>.fromOpaque(pointer).release()
-                }
-            }
         }
     }
 }
@@ -46,7 +36,7 @@ extension __DependencyContext {
 extension __DependencyContext.Root {
 
     @TaskLocal
-    private static var evaluating: [Slot] = []
+    private static var evaluating: [Evaluation] = []
 
     public func keeps<K: __Dependency.Key.Test>(_ key: K.Type, mode: __Dependency.Scope.Mode) -> Bool {
         defaults.withLock { entries in
@@ -55,22 +45,13 @@ extension __DependencyContext.Root {
     }
 
     public func clear() {
-        values.withLock { $0 = nil }
-        let dropped: [UInt] = defaults.withLock { entries in
-            var addresses: [UInt] = []
-            addresses.reserveCapacity(entries.count)
-            for (slot, entry) in entries {
-                if case .kept(let address) = entry {
-                    addresses.append(address)
-                    entries[slot] = nil
-                }
+        values.replace { $0.take() }
+        defaults.replace { entries in
+            let before = entries
+            entries = entries.filter { slot in
+                if case .evaluating = slot.value { true } else { false }
             }
-            return addresses
-        }
-        for address in dropped {
-            if let pointer = unsafe UnsafeRawPointer(bitPattern: address) {
-                unsafe Unmanaged<AnyObject>.fromOpaque(pointer).release()
-            }
+            return before
         }
     }
 
@@ -94,24 +75,28 @@ extension __DependencyContext.Root {
     ) -> Ownership.Immutable<K.Value> where K.Value: Copyable & Escapable {
         let slot = Slot(key: ObjectIdentifier(K.self), mode: mode)
         while true {
-            let (found, claim): (Entry?, Pending?) = defaults.withLock { entries in
-                guard let entry = entries[slot] else {
-                    let claim = Pending()
-                    entries[slot] = .evaluating(claim)
-                    return (nil, claim)
-                }
-                if case .kept(let address) = entry, let pointer = unsafe UnsafeRawPointer(bitPattern: address) {
-                    _ = unsafe Unmanaged<AnyObject>.fromOpaque(pointer).retain()
-                }
-                return (entry, nil)
+            let (entry, isNew): (Entry, Bool) = defaults.withLock { entries in
+                if let entry = entries[slot] { return (entry, false) }
+                let entry = Entry.evaluating(Pending())
+                entries[slot] = entry
+                return (entry, true)
             }
-            switch found {
-            case .kept(let address):
-                guard let pointer = unsafe UnsafeRawPointer(bitPattern: address) else { continue }
-                return unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(pointer).takeRetainedValue()
+            switch entry {
+            case .kept(let object):
+                return __Dependency.Values.unboxed(object, key)
+
+            case .evaluating(let pending) where isNew:
+                return pending.made.withLock { made in
+                    let box = Self.$evaluating.bind(Self.evaluating + [Evaluation(pending)]) {
+                        Ownership.Immutable(make())
+                    }
+                    defaults.withLock { $0[slot] = .kept(box) }
+                    made = box
+                    return box
+                }
 
             case .evaluating(let pending):
-                if Self.evaluating.contains(slot) {
+                if Self.evaluating.contains(where: { $0.isRunning(pending) }) {
                     // swift-linter:disable:next fatal error outside tests
                     // REASON: a default that reads its own key has no value to give; a key read through a subscript has no error channel, and waiting for itself would never end.
                     fatalError(
@@ -121,20 +106,8 @@ extension __DependencyContext.Root {
                         """
                     )
                 }
-                if let box = pending.made.withLock({ $0 }) as? Ownership.Immutable<K.Value> {
-                    return box
-                }
-
-            case nil:
-                guard let claim else { continue }
-                return claim.made.withLock { made in
-                    let box = Self.$evaluating.withValue(Self.evaluating + [slot]) {
-                        Ownership.Immutable(make())
-                    }
-                    let address = unsafe UInt(bitPattern: Unmanaged.passRetained(box).toOpaque())
-                    defaults.withLock { $0[slot] = .kept(address) }
-                    made = box
-                    return box
+                if let object = pending.made.withLock({ $0 }) {
+                    return __Dependency.Values.unboxed(object, key)
                 }
             }
         }

@@ -57,6 +57,20 @@ extension `Dependency Tests`.`A scope says which mode was set` {
     }
 
     @Test
+    func `Merging keeps whether the mode was chosen with the side the mode comes from`() {
+        Self.root {
+            var chosen = __Dependency.Values()
+            chosen.mode = .live
+            let plain = __Dependency.Values()
+            let inherited = __Dependency.Scope.current
+
+            __Dependency.Scope.with({ $0 = chosen.merging(plain) }, operation: { #expect(__Dependency.Scope.chosen == .live) })
+            __Dependency.Scope.with({ $0 = plain.merging(chosen) }, operation: { #expect(__Dependency.Scope.chosen == .live) })
+            __Dependency.Scope.with({ $0 = chosen.merging(inherited) }, operation: { #expect(__Dependency.Scope.chosen == nil) })
+        }
+    }
+
+    @Test
     func `A scope that sets no mode chooses none`() {
         Self.root(mode: .test) {
             __Dependency.Scope.with {

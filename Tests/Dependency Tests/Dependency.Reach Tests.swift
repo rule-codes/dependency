@@ -10,6 +10,19 @@ extension `Dependency Tests` {
             static var testValue: String { "live" }
         }
 
+        enum Rehearsed: Dependency.Key.Test {
+            typealias Value = String
+
+            static var testValue: String { "test" }
+            static var previewValue: String { "preview" }
+        }
+
+        enum Refusal: Swift.Error { case refused }
+
+        static func root<T>(_ operation: () throws -> T) rethrows -> T {
+            try __DependencyContext.$root.withValue(__DependencyContext.Root(), operation: operation)
+        }
+
         final class Client: Sendable {}
 
         enum Slow: Dependency.Key {
@@ -101,5 +114,54 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
             values.context = .live
             #expect(values.mode == .live)
         }
+    }
+}
+
+extension `Dependency Tests`.`Every entry point reaches its values` {
+    @Test
+    func `a test-only key gives the default of the mode`() {
+        Self.root {
+            #expect(__Dependency.Scope.with(mode: .preview) { __Dependency.Scope[Rehearsed.self] } == "preview")
+            #expect(__Dependency.Scope.with(mode: .test) { __Dependency.Scope[Rehearsed.self] } == "test")
+        }
+    }
+
+    @Test
+    func `a test-only key reads the scope, then the preparation, then the root`() {
+        Self.root {
+            prepareDependencies { $0[Rehearsed.self] = "root" }
+            #expect(__Dependency.Scope[Rehearsed.self] == "root")
+            prepareDependencies {
+                $0.set(Rehearsed.self, value: "preparation")
+            } operation: {
+                #expect(__Dependency.Scope[Rehearsed.self] == "preparation")
+                withDependencies {
+                    $0[Rehearsed.self] = "scope"
+                } operation: {
+                    #expect(__Dependency.Scope[Rehearsed.self] == "scope")
+                }
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an async preparation passes on the error of its operation`() async {
+        await #expect(throws: Refusal.refused) {
+            try await prepareDependencies { _ in
+            } operation: { () async throws(Refusal) -> Int in
+                throw .refused
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an async scope with a mode also takes values`() async {
+        let read = await withDependencies(mode: .test) {
+            $0[Name.self] = "set"
+        } operation: { () async -> String in
+            "\(__Dependency.Scope.mode) \(__Dependency.Scope[Name.self])"
+        }
+
+        #expect(read == "test set")
     }
 }

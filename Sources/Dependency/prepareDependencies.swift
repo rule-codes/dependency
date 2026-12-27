@@ -29,8 +29,10 @@ public func prepareDependencies<R, E: Swift.Error>(
     __Dependency.Diagnostics.writingRoot(root)
     var values = root.values.withLock { $0 } ?? __Dependency.Values.empty
     let result = try update(&values)
-    root.values.withLock { prepared in
-        prepared = (prepared ?? __Dependency.Values.empty).merging(values)
+    root.values.replace { prepared in
+        var other: __Dependency.Values? = (prepared ?? __Dependency.Values.empty).merging(values)
+        swap(&prepared, &other)
+        return other
     }
     return result
 }

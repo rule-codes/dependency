@@ -24,13 +24,13 @@ extension __Dependency.Preparation {
     {
         let newStore = Store()
         configure(newStore)
-        return try await $store.withValue(newStore) {
+        return try await $store.withValue(newStore) { () async -> Result<T, E> in
             do throws(E) {
-                return Result<T, E>.success(try await operation())
+                return .success(try await operation())
             } catch {
-                return Result<T, E>.failure(error)
+                return .failure(error)
             }
-        }.get()
+        }.unwrapped()
     }
 
     public static func with<T, E: Swift.Error>(
@@ -39,12 +39,6 @@ extension __Dependency.Preparation {
     ) throws(E) -> T {
         let newStore = Store()
         configure(newStore)
-        return try $store.withValue(newStore) {
-            do throws(E) {
-                return Result<T, E>.success(try operation())
-            } catch {
-                return Result<T, E>.failure(error)
-            }
-        }.get()
+        return try $store.bind(newStore) { Result<T, E>(running: operation) }.unwrapped()
     }
 }

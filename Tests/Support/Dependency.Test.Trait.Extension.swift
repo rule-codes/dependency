@@ -9,13 +9,10 @@
         }
 
         public static func dependency<Value>(
-            _ keyPath: WritableKeyPath<__Dependency.Values, Value>,
+            _ keyPath: any WritableKeyPath<__Dependency.Values, Value> & Sendable,
             _ value: @autoclosure @escaping @Sendable () -> Value
         ) -> Self {
-            // SAFETY: never mutated after init. A key path to a computed property of `Dependency.Values` is not
-            // inferred `Sendable`, but it captures nothing.
-            nonisolated(unsafe) let keyPath = keyPath
-            return Self { $0[keyPath: unsafe keyPath] = value() }
+            Self { $0[keyPath: keyPath] = value() }
         }
 
         public static func dependency<Key: __Dependency.Key>(

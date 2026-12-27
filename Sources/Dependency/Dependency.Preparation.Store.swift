@@ -3,85 +3,48 @@ import Synchronization
 
 extension __Dependency.Preparation {
 
-    @safe
     public final class Store: Sendable {
 
         // SAFETY: the prepared values are read synchronously by every @Dependency read inside the preparation; an actor would make that read async.
-        private let storage: Mutex<[ObjectIdentifier: UnsafeRawPointer]>
+        private let storage: Mutex<[ObjectIdentifier: any AnyObject & Sendable]>
 
         public init() {
-            unsafe self.storage = Mutex([:])
-        }
-
-        deinit {
-            unsafe storage.withLock { storage in
-                var iter = unsafe storage.values.makeIterator()
-                while let ptr = unsafe iter.next() {
-                    unsafe Unmanaged<AnyObject>.fromOpaque(ptr).release()
-                }
-            }
+            self.storage = Mutex([:])
         }
     }
 }
 
 extension __Dependency.Preparation.Store {
 
+    private func box<K: __Dependency.Key.Test>(_ key: K.Type) -> Ownership.Immutable<K.Value>?
+    where K.Value: ~Copyable & Escapable {
+        guard let object = storage.withLock({ $0[ObjectIdentifier(K.self)] }) else { return nil }
+        return __Dependency.Values.unboxed(object, key)
+    }
+
     public func get<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
-        unsafe storage.withLock { storage in
-            let id = ObjectIdentifier(K.self)
-            guard let ptr = unsafe storage[id] else {
-                return nil
-            }
-            return unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-                .takeUnretainedValue()
-                .value
-        }
+        box(key)?.value
     }
 
     public func peek<K: __Dependency.Key.Test, R>(
         _ key: K.Type,
         _ body: (borrowing K.Value) -> R
     ) -> R? where K.Value: ~Copyable & Escapable {
-        unsafe storage.withLock { storage in
-            let id = ObjectIdentifier(K.self)
-            guard let ptr = unsafe storage[id] else { return nil }
-            return body(
-                unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-                    .takeUnretainedValue()
-                    .value
-            )
-        }
+        guard let box = box(key) else { return nil }
+        return body(box.value)
     }
 
     public func set<K: __Dependency.Key.Test>(_ key: K.Type, value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
-
-        let address = unsafe UInt(
-            bitPattern: Unmanaged.passRetained(Ownership.Immutable(value)).toOpaque()
-        )
-        unsafe storage.withLock { storage in
-            let id = ObjectIdentifier(K.self)
-
-            if let oldPtr = unsafe storage[id] {
-                unsafe Unmanaged<AnyObject>.fromOpaque(oldPtr).release()
-            }
-
-            unsafe storage[id] = UnsafeRawPointer(bitPattern: address)
-        }
+        let box = Ownership.Immutable(value)
+        storage.replace { $0.updateValue(box, forKey: ObjectIdentifier(K.self)) }
     }
 
     @discardableResult
     public func remove<K: __Dependency.Key.Test>(_ key: K.Type) -> K.Value?
     where K.Value: Copyable & Escapable {
-        unsafe storage.withLock { storage in
-            let id = ObjectIdentifier(K.self)
-            guard let ptr = unsafe storage.removeValue(forKey: id) else {
-                return nil
-            }
-            let box = unsafe Unmanaged<Ownership.Immutable<K.Value>>.fromOpaque(ptr)
-                .takeRetainedValue()
-            return box.value
-        }
+        guard let object = storage.withLock({ $0.removeValue(forKey: ObjectIdentifier(K.self)) }) else { return nil }
+        return withExtendedLifetime(object) { __Dependency.Values.unboxed(object, key).value }
     }
 }

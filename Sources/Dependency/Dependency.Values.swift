@@ -37,12 +37,19 @@ extension __Dependency {
 
 extension __Dependency.Values {
 
+    internal static func unboxed<K: __Dependency.Key.Test>(
+        _ object: AnyObject,
+        _ key: K.Type
+    ) -> Ownership.Immutable<K.Value> where K.Value: ~Copyable & Escapable {
+        // SAFETY: every write of a table of boxes puts an `Ownership.Immutable<K.Value>` under the identifier of `K`.
+        unsafe unsafeDowncast(object, to: Ownership.Immutable<K.Value>.self)
+    }
+
     @usableFromInline
     internal func box<K: __Dependency.Key.Test>(_ key: K.Type) -> Ownership.Immutable<K.Value>?
     where K.Value: ~Copyable & Escapable {
-        guard let box = _stored[ObjectIdentifier(K.self)] else { return nil }
-        // SAFETY: every write of `_stored` puts an `Ownership.Immutable<K.Value>` under the identifier of `K`.
-        return unsafe unsafeDowncast(box, to: Ownership.Immutable<K.Value>.self)
+        guard let object = _stored[ObjectIdentifier(K.self)] else { return nil }
+        return Self.unboxed(object, key)
     }
 
     @usableFromInline

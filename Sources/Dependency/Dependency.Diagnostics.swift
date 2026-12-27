@@ -46,8 +46,9 @@ extension __Dependency.Diagnostics {
             #else
                 let everyImage = -2
             #endif
-            guard let symbol = unsafe dlsym(UnsafeMutableRawPointer(bitPattern: everyImage), "dependency_test_support_process_root_write") else { return }
-            unsafe unsafeBitCast(symbol, to: (@convention(c) () -> Void).self)()
+            if let symbol = unsafe dlsym(UnsafeMutableRawPointer(bitPattern: everyImage), "dependency_test_support_process_root_write") {
+                unsafe unsafeBitCast(symbol, to: (@convention(c) () -> Void).self)()
+            }
         #endif
     }
 }

@@ -41,6 +41,62 @@ extension `Dependency Tests` {
             let id: Int
         }
 
+        final class Reader: Sendable {
+            let log: Log
+
+            init(_ log: Log) { self.log = log }
+
+            deinit { log.append(__Dependency.Scope[Name.self]) }
+        }
+
+        final class Log: Sendable {
+            // SAFETY: a deinit writes here, and a deinit cannot wait for an actor.
+            private let entries = Mutex<[String]>([])
+
+            var all: [String] { entries.withLock { $0 } }
+
+            func append(_ entry: String) { entries.withLock { $0.append(entry) } }
+        }
+
+        enum Held: Dependency.Key {
+            @TaskLocal static var log = Log()
+
+            static var liveValue: Reader { Reader(log) }
+        }
+
+        enum Handed: Dependency.Key {
+            static let started = Atomic<Int>(0)
+
+            static var liveValue: Task<String, Never> {
+                let before = started.load(ordering: .sequentiallyConsistent)
+                let reader = Task<String, Never> {
+                    started.add(1, ordering: .sequentiallyConsistent)
+                    _ = __Dependency.Scope[Handed.self]
+                    return "read"
+                }
+                for _ in 0..<100_000 where started.load(ordering: .sequentiallyConsistent) == before {}
+                return reader
+            }
+        }
+
+        enum Clearing: Dependency.Key {
+            static var liveValue: Client {
+                __DependencyContext.root.clear()
+                return Client("cleared")
+            }
+        }
+
+        enum Nested: Dependency.Key {
+            @TaskLocal static var other: __DependencyContext.Root?
+
+            static var liveValue: String {
+                guard let root = other else { return "plain" }
+                return $other.withValue(nil) {
+                    __DependencyContext.$root.withValue(root) { "nested " + __Dependency.Scope[Nested.self] }
+                }
+            }
+        }
+
         static func root<T>(_ operation: () throws -> T) rethrows -> T {
             try __DependencyContext.$root.withValue(__DependencyContext.Root(), operation: operation)
         }
@@ -154,6 +210,64 @@ extension `Dependency Tests`.`A root keeps defaults` {
             #expect(__Dependency.Scope[Prepared.self] !== prepared)
             #expect(__Dependency.Scope[Prepared.self].name == "live")
         }
+    }
+
+    @Test
+    func `A prepared value that a root drops can read a dependency as it goes`() {
+        let log = Log()
+        Self.root {
+            prepareDependencies { $0[Held.self] = Reader(log) }
+            prepareDependencies { $0[Held.self] = Reader(log) }
+            #expect(log.all == ["live"])
+            __DependencyContext.root.clear()
+        }
+
+        #expect(log.all == ["live", "live"])
+    }
+
+    @Test
+    func `A default that a root drops can read a dependency as it goes`() {
+        let log = Log()
+        Self.root {
+            Held.$log.withValue(log) { _ = __Dependency.Scope[Held.self] }
+            #expect(log.all.isEmpty)
+            __DependencyContext.root.clear()
+        }
+
+        #expect(log.all == ["live"])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `A task that a default starts can read the default`() async {
+        for _ in 0..<200 {
+            let reader = Self.root { __Dependency.Scope[Handed.self] }
+            #expect(await reader.value == "read")
+        }
+    }
+
+    @Test
+    func `A default that clears its root while it is evaluated is kept`() {
+        Self.root {
+            let first = __Dependency.Scope[Clearing.self]
+            #expect(__Dependency.Scope[Clearing.self] === first)
+        }
+    }
+
+    @Test
+    func `A non-copyable value prepared on a root wins over the default`() {
+        Self.root {
+            prepareDependencies { $0.set(Unique.Counted.self, Unique(id: 9)) }
+            #expect(__Dependency.Scope.peek(Unique.Counted.self) { $0.id } == 9)
+        }
+    }
+
+    @Test
+    func `A default can read its own key in another root`() {
+        let read = Self.root {
+            Nested.$other.withValue(__DependencyContext.Root()) { __Dependency.Scope[Nested.self] }
+        }
+
+        #expect(read == "nested plain")
     }
 
     @Test

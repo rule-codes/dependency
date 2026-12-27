@@ -305,6 +305,13 @@ extension __Dependency.Scope.Test.Integration {
     }
 
     @Test
+    func `A key whose value may not escape gives the default of the mode`() {
+        #expect(Dependency.Scope.with(mode: .live) { Dependency.Scope.identifier(of: Fixture.Unique.Provider.self) } == 1)
+        #expect(Dependency.Scope.with(mode: .preview) { Dependency.Scope.identifier(of: Fixture.Unique.Provider.self) } == 50)
+        #expect(Dependency.Scope.with(mode: .test) { Dependency.Scope.identifier(of: Fixture.Unique.Provider.self) } == 99)
+    }
+
+    @Test
     func `Mode override combined with explicit set`() {
         Dependency.Scope.with(mode: .test) { values in
             values.set(Fixture.Unique.Provider.self, Fixture.Unique(id: 42))
