@@ -5,6 +5,11 @@ extension __Dependency {
 
             @usableFromInline
             internal let object: @Sendable () -> AnyObject
+
+            @inlinable
+            internal init(object: @escaping @Sendable () -> AnyObject) {
+                self.object = object
+            }
         }
     #else
         @usableFromInline
