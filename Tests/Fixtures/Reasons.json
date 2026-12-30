@@ -21,13 +21,6 @@
     "writer": 11685
   },
   {
-    "place": "Sources/Dependency/Dependency.Context.Root.Evaluation.swift running unseen",
-    "digest": "aa102d7683bfcd26-e1ad0c307f8f077e",
-    "claim": "safe",
-    "reason": "The function takes any closure, gives `nil` outside a task and has no precondition. The closure in `running` only takes the hash of the task and lets no reference to it out.",
-    "writer": 11685
-  },
-  {
     "place": "Sources/Dependency/Dependency.Context.Root.swift kept fatal",
     "digest": "3867ad749e91c886-52e5b8f984042ec4",
     "claim": "precondition",
