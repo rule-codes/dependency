@@ -37,7 +37,7 @@ extension __Dependency.Preparation.Store {
 
     public func set<K: __Dependency.Key.Test>(_ key: K.Type, value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
-        let box = __Dependency.Kept(Ownership.Immutable(value))
+        let box = __Dependency.keeping(Ownership.Immutable(value))
         storage.replace { $0.updateValue(box, forKey: ObjectIdentifier(K.self)) }
     }
 

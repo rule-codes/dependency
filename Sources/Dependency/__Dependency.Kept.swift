@@ -1,15 +1,34 @@
 extension __Dependency {
+    #if hasFeature(Embedded)
+        @frozen @usableFromInline
+        internal struct Kept: Sendable {
 
-    // SAFETY: the object is `Sendable`, which `init` requires; it is held as `AnyObject` because Embedded Swift 6.4 cannot erase a generic class to `any AnyObject & Sendable`.
-    @frozen @usableFromInline
-    internal struct Kept: @unchecked Sendable {
-
-        @usableFromInline
-        internal let object: AnyObject
-
-        @inlinable
-        internal init(_ object: some AnyObject & Sendable) {
-            self.object = object
+            @usableFromInline
+            internal let object: @Sendable () -> AnyObject
         }
+    #else
+        @usableFromInline
+        internal typealias Kept = any AnyObject & Sendable
+    #endif
+}
+
+extension __Dependency {
+
+    @inlinable
+    internal static func keeping(_ object: some AnyObject & Sendable) -> Kept {
+        #if hasFeature(Embedded)
+            Kept(object: { object })
+        #else
+            object
+        #endif
+    }
+
+    @inlinable
+    internal static func object(_ kept: Kept) -> AnyObject {
+        #if hasFeature(Embedded)
+            kept.object()
+        #else
+            kept
+        #endif
     }
 }

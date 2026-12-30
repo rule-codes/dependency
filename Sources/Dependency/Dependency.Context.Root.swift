@@ -113,7 +113,7 @@ extension __DependencyContext.Root {
                     let box = Self.$evaluating.bind(Self.evaluating + [Evaluation(pending)]) {
                         Ownership.Immutable(make())
                     }
-                    let kept = __Dependency.Kept(box)
+                    let kept = __Dependency.keeping(box)
                     defaults.withLock { $0[slot] = .kept(kept) }
                     made = kept
                     return box

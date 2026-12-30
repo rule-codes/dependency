@@ -42,7 +42,7 @@ extension __Dependency.Values {
         _ key: K.Type
     ) -> Ownership.Immutable<K.Value> where K.Value: ~Copyable & Escapable {
         // SAFETY: every write of a table of boxes puts an `Ownership.Immutable<K.Value>` under the identifier of `K`.
-        unsafe unsafeDowncast(kept.object, to: Ownership.Immutable<K.Value>.self)
+        unsafe unsafeDowncast(__Dependency.object(kept), to: Ownership.Immutable<K.Value>.self)
     }
 
     @usableFromInline
@@ -152,7 +152,7 @@ extension __Dependency.Values {
             return _scope { __Dependency.Scope[key] }
         }
         set {
-            _stored[ObjectIdentifier(K.self)] = __Dependency.Kept(Ownership.Immutable(newValue))
+            _stored[ObjectIdentifier(K.self)] = __Dependency.keeping(Ownership.Immutable(newValue))
         }
     }
 
@@ -164,13 +164,13 @@ extension __Dependency.Values {
             return _scope { __Dependency.Scope[key] }
         }
         set {
-            _stored[ObjectIdentifier(K.self)] = __Dependency.Kept(Ownership.Immutable(newValue))
+            _stored[ObjectIdentifier(K.self)] = __Dependency.keeping(Ownership.Immutable(newValue))
         }
     }
 
     public mutating func set<K: __Dependency.Key>(_ key: K.Type, _ value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
-        _stored[ObjectIdentifier(K.self)] = __Dependency.Kept(Ownership.Immutable(value))
+        _stored[ObjectIdentifier(K.self)] = __Dependency.keeping(Ownership.Immutable(value))
     }
 
     public func merging(_ other: __Dependency.Values) -> __Dependency.Values {
