@@ -4,6 +4,6 @@ extension __DependencyContext.Root {
 
         case evaluating(Pending)
 
-        case kept(any AnyObject & Sendable)
+        case kept(__Dependency.Kept)
     }
 }

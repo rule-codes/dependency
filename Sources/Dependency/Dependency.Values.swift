@@ -5,7 +5,7 @@ extension __Dependency {
     @frozen public struct Values {
 
         @usableFromInline
-        internal var _stored: [ObjectIdentifier: any AnyObject & Sendable]
+        internal var _stored: [ObjectIdentifier: __Dependency.Kept]
 
         @usableFromInline
         internal var _preparedRef: __Dependency.Preparation.Store?
@@ -38,11 +38,11 @@ extension __Dependency {
 extension __Dependency.Values {
 
     internal static func unboxed<K: __Dependency.Key.Test>(
-        _ object: AnyObject,
+        _ kept: __Dependency.Kept,
         _ key: K.Type
     ) -> Ownership.Immutable<K.Value> where K.Value: ~Copyable & Escapable {
         // SAFETY: every write of a table of boxes puts an `Ownership.Immutable<K.Value>` under the identifier of `K`.
-        unsafe unsafeDowncast(object, to: Ownership.Immutable<K.Value>.self)
+        unsafe unsafeDowncast(kept.object, to: Ownership.Immutable<K.Value>.self)
     }
 
     @usableFromInline
@@ -152,7 +152,7 @@ extension __Dependency.Values {
             return _scope { __Dependency.Scope[key] }
         }
         set {
-            _stored[ObjectIdentifier(K.self)] = Ownership.Immutable(newValue)
+            _stored[ObjectIdentifier(K.self)] = __Dependency.Kept(Ownership.Immutable(newValue))
         }
     }
 
@@ -164,13 +164,13 @@ extension __Dependency.Values {
             return _scope { __Dependency.Scope[key] }
         }
         set {
-            _stored[ObjectIdentifier(K.self)] = Ownership.Immutable(newValue)
+            _stored[ObjectIdentifier(K.self)] = __Dependency.Kept(Ownership.Immutable(newValue))
         }
     }
 
     public mutating func set<K: __Dependency.Key>(_ key: K.Type, _ value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
-        _stored[ObjectIdentifier(K.self)] = Ownership.Immutable(value)
+        _stored[ObjectIdentifier(K.self)] = __Dependency.Kept(Ownership.Immutable(value))
     }
 
     public func merging(_ other: __Dependency.Values) -> __Dependency.Values {

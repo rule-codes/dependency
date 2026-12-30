@@ -6,7 +6,7 @@ extension __Dependency.Preparation {
     public final class Store: Sendable {
 
         // SAFETY: the prepared values are read synchronously by every @Dependency read inside the preparation; an actor would make that read async.
-        private let storage: Mutex<[ObjectIdentifier: any AnyObject & Sendable]>
+        private let storage: Mutex<[ObjectIdentifier: __Dependency.Kept]>
 
         public init() {
             self.storage = Mutex([:])
@@ -37,7 +37,7 @@ extension __Dependency.Preparation.Store {
 
     public func set<K: __Dependency.Key.Test>(_ key: K.Type, value: consuming K.Value)
     where K.Value: ~Copyable & Escapable {
-        let box = Ownership.Immutable(value)
+        let box = __Dependency.Kept(Ownership.Immutable(value))
         storage.replace { $0.updateValue(box, forKey: ObjectIdentifier(K.self)) }
     }
 

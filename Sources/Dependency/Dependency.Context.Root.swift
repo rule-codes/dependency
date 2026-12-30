@@ -53,7 +53,7 @@ extension __DependencyContext.Root {
         }
     }
 
-    private func kept(_ slot: Slot) -> (any AnyObject & Sendable)? {
+    private func kept(_ slot: Slot) -> __Dependency.Kept? {
         defaults.withLock { entries in
             if case .kept(let object) = entries[slot] { object } else { nil }
         }
@@ -113,8 +113,9 @@ extension __DependencyContext.Root {
                     let box = Self.$evaluating.bind(Self.evaluating + [Evaluation(pending)]) {
                         Ownership.Immutable(make())
                     }
-                    defaults.withLock { $0[slot] = .kept(box) }
-                    made = box
+                    let kept = __Dependency.Kept(box)
+                    defaults.withLock { $0[slot] = .kept(kept) }
+                    made = kept
                     return box
                 }
 
