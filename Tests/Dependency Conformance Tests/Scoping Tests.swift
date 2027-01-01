@@ -1,5 +1,6 @@
 import Dependency
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite(.dependencies)
@@ -22,7 +23,7 @@ struct `Scoping Tests` {
         #expect(greeting == "test greeting")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `An async closure sets the values of a scope`() async {
         @Dependency(\.greeting) var greeting
         let awaited: @Sendable () async -> String = { "awaited" }
@@ -106,7 +107,7 @@ struct `Scoping Tests` {
         #expect(result == 42)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Nested async scopes override and restore across suspension points`() async {
         @Dependency(\.greeting) var greeting
         await withDependencies {

@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -17,7 +18,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Unit {
         #expect(Bool(true))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `escape provides continuation`() {
         var capturedContinuation: Dependency<Never>.Escaped?
 
@@ -47,7 +48,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
         #expect(capturedValue == "captured")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Continuation works outside original scope`() {
         var savedContinuation: Dependency<Never>.Escaped?
 
@@ -105,7 +106,7 @@ extension `__DependencyContext Tests`.Test.Continuation.`Edge Case` {
 }
 
 extension `__DependencyContext Tests`.Test.Continuation.Integration {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Continuation with async work`() async {
         var savedContinuation: Dependency<Never>.Escaped?
 
@@ -125,7 +126,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         #expect(capturedValue == "async-captured")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Continuation preserves mode`() {
         var savedContinuation: Dependency<Never>.Escaped?
 
@@ -144,7 +145,7 @@ extension `__DependencyContext Tests`.Test.Continuation.Integration {
         #expect(capturedMode == .test)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Continuation with nested scopes`() {
         var outerContinuation: Dependency<Never>.Escaped?
         var innerContinuation: Dependency<Never>.Escaped?

@@ -1,5 +1,6 @@
 import Dependency
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite(.dependencies)
@@ -33,7 +34,7 @@ struct `Capture Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A dependency created in a scope keeps it in a later task`() async {
         let greeter = withDependencies {
             $0.greeting = "created"

@@ -1,4 +1,5 @@
 import Dependency
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -46,7 +47,7 @@ extension `Dependency Tests` {
 }
 
 extension `Dependency Tests`.`Every entry point reaches its values` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a default asked for while it is evaluated is waited for and evaluated once`() async {
         let root = __DependencyContext.Root(mode: .live)
 
@@ -66,7 +67,7 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
         #expect(Slow.evaluations.load(ordering: .sequentiallyConsistent) == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an async operation runs with the prepared values in reach`() async {
         let seen = await prepareDependencies { store in
             store.set(Name.self, value: "prepared")
@@ -77,7 +78,7 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
         #expect(seen == "prepared")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a captured scope runs an async operation with its values`() async {
         let captured = withDependencies {
             $0[Name.self] = "captured"
@@ -92,7 +93,7 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
         #expect(read == "captured")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an async escape carries the values past a detached task`() async {
         let read = await withDependencies {
             $0[Name.self] = "escaped"
@@ -144,7 +145,7 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an async preparation passes on the error of its operation`() async {
         await #expect(throws: Refusal.refused) {
             try await prepareDependencies { _ in
@@ -154,7 +155,7 @@ extension `Dependency Tests`.`Every entry point reaches its values` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an async scope with a mode also takes values`() async {
         let read = await withDependencies(mode: .test) {
             $0[Name.self] = "set"

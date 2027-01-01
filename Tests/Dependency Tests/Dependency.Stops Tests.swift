@@ -1,4 +1,5 @@
 import Dependency
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 extension `Dependency Tests` {
@@ -14,7 +15,7 @@ extension `Dependency Tests` {
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `A strict key read in test mode without an override stops the program`() async {
                 await #expect(processExitsWith: .failure) {
                     withDependencies(mode: .test) { _ in
@@ -24,7 +25,7 @@ extension `Dependency Tests` {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `A default that reads its own key stops the program`() async {
                 await #expect(processExitsWith: .failure) {
                     _ = Dependency<Never>.Context.current[Circular.self]
@@ -32,14 +33,14 @@ extension `Dependency Tests` {
             }
 
             #if DEBUG
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `A test only key read in live mode without an override stops a debug build`() async {
                     await #expect(processExitsWith: .failure) {
                         _ = Dependency<Never>.Context.current[Trial.self]
                     }
                 }
             #else
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `A test only key read in live mode without an override is named once in a release build`() async {
                     let result = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
                         _ = Dependency<Never>.Context.current[Trial.self]

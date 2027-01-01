@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -13,7 +14,7 @@ extension `__DependencyContext Tests` {
 }
 
 extension `__DependencyContext Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Current returns default values outside scope`() async throws {
         let value = Dependency<Never>.Context.current[Simple.self]
 
@@ -45,7 +46,7 @@ extension `__DependencyContext Tests`.Test.`Edge Case` {
 }
 
 extension `__DependencyContext Tests`.Test.Integration {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Context delegates to Dependency.Scope`() async throws {
 
         __Dependency.Scope.with { values in

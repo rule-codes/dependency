@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -44,7 +45,7 @@ extension `Dependency.Key Tests`.Test.Unit {
 }
 
 extension `Dependency.Key Tests`.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Key with complex value type`() async throws {
         try await withDependencies {
             $0.api = API(

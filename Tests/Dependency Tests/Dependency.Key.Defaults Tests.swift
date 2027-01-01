@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -13,7 +14,7 @@ extension __Dependency {
 }
 
 extension __Dependency.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Key provides live and test values`() async throws {
         let live = Fixture.API.liveValue
         let test = Fixture.API.testValue
@@ -25,7 +26,7 @@ extension __Dependency.Test.Unit {
         #expect(testResult == "Test result for 1")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Default testValue falls back to liveValue`() async throws {
 
         let live = Fixture.API.liveValue
@@ -35,7 +36,7 @@ extension __Dependency.Test.Unit {
         _ = try await test.fetch(id: 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copyable key defaults still chain through liveValue`() async throws {
         let live = Fixture.API.liveValue
         let preview = Fixture.API.previewValue
@@ -59,21 +60,21 @@ extension __Dependency.Test.Unit {
 }
 
 extension __Dependency.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Key works with zero id`() async throws {
         let api = Fixture.API.liveValue
         let result = try await api.fetch(id: 0)
         #expect(result == "Live result for 0")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Key works with negative id`() async throws {
         let api = Fixture.API.liveValue
         let result = try await api.fetch(id: -1)
         #expect(result == "Live result for -1")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Key works with large id`() async throws {
         let api = Fixture.API.liveValue
         let result = try await api.fetch(id: Int.max)

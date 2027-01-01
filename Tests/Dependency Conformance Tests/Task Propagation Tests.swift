@@ -1,11 +1,12 @@
 import Dependency
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite(.dependencies)
 struct `Propagation Tests` {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `An unstructured task inherits the scope it was created in`() async {
         let value = await withDependencies {
             $0.greeting = "scoped"
@@ -17,7 +18,7 @@ struct `Propagation Tests` {
         #expect(value == "scoped")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `An unstructured task keeps its scope after the scope has ended`() async {
         let task = withDependencies {
             $0.greeting = "captured at creation"
@@ -35,7 +36,7 @@ struct `Propagation Tests` {
         #expect(value == "captured at creation")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `An unstructured task inherits the context`() async {
         let context = await withDependencies(
             mode: .preview,
@@ -48,7 +49,7 @@ struct `Propagation Tests` {
         #expect(context == .preview)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A detached task does not inherit the scope`() async {
         let observed = await withDependencies {
             $0.greeting = "scoped"
@@ -64,7 +65,7 @@ struct `Propagation Tests` {
         #expect(observed.1 == .live)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A detached task can adopt a scope through an escaped continuation`() async {
         let value = await withDependencies {
             $0.greeting = "escaped"
@@ -80,7 +81,7 @@ struct `Propagation Tests` {
         #expect(value == "escaped")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Task group children inherit the scope`() async {
         let values = await withDependencies {
             $0.greeting = "grouped"
@@ -101,7 +102,7 @@ struct `Propagation Tests` {
         #expect(values == Array(repeating: "grouped", count: 8))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Task group children override independently`() async {
         let values = await withTaskGroup(of: Int.self) { group in
             for index in (0..<8) {
@@ -123,7 +124,7 @@ struct `Propagation Tests` {
         #expect(values == Array(0..<8))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async let children inherit the scope`() async {
         let (first, second) = await withDependencies {
             $0.greeting = "bound"
@@ -137,7 +138,7 @@ struct `Propagation Tests` {
         #expect(second == 3)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async let children see a scope entered inside them`() async {
         await withDependencies {
             $0.number = 1
@@ -154,7 +155,7 @@ struct `Propagation Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A stream element is produced in the consumer's scope unless escaped`() async {
         let (plain, escaped) = withDependencies {
             $0.greeting = "producer"

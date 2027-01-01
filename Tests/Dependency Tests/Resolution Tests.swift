@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -114,7 +115,7 @@ extension `Resolution Tests`.`Resolution`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async resolution preserves context`() async {
         await withDependencies {
             $0.simple = "async-value"

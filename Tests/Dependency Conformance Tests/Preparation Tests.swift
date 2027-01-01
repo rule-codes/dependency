@@ -1,5 +1,6 @@
 import Dependency
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite(.dependencies)
@@ -83,7 +84,7 @@ struct `Preparation Tests` {
         #expect(number == 42)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A child task sees prepared values`() async {
         prepareDependencies {
             $0.greeting = "prepared"

@@ -1,5 +1,6 @@
 import Dependency
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite
@@ -112,7 +113,7 @@ struct `Resolution Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Without a scope the context is live`() async {
         let context = await Task.detached {
             Dependency<Never>.Context.current.context

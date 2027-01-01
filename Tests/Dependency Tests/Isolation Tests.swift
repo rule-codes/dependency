@@ -1,4 +1,5 @@
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -54,7 +55,7 @@ extension `Isolation Tests`.`Isolation`.Test.Unit {
 }
 
 extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Concurrent scopes are isolated`() async {
         let iterations = 10
 
@@ -154,7 +155,7 @@ extension `Isolation Tests`.`Isolation`.Test.`Edge Case` {
 }
 
 extension `Isolation Tests`.`Isolation`.Test.Integration {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Task isolation with TaskGroup`() async {
         await withDependencies {
             $0.simple = "group-root"
@@ -184,7 +185,7 @@ extension `Isolation Tests`.`Isolation`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async sequence isolation`() async {
         await withDependencies {
             $0.simple = "sequence-context"

@@ -1,4 +1,5 @@
 #if canImport(Testing) && compiler(>=6)
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Dependency
     import Dependency_Test_Support
@@ -123,7 +124,7 @@
             }
 
             @Test(
-                .timeLimit(.minutes(1)),
+                .hang,
                 .dependencies {
                     $0.api = .custom
                 }

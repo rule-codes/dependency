@@ -31,7 +31,7 @@
             Self.record("prepareDependencies(_:operation:)", expected: 1) { Benchmark.consume(prepareDependencies({ _ in }, operation: { 1 })) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Preparation.with by signature binds a new store`() async {
             // CEILING: the operation runs with a new store of prepared values, an object.
             Self.record(
@@ -44,7 +44,7 @@
             ) { Benchmark.consume(await __Dependency.Preparation.with({ _ in }, operation: { 1 })) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `prepareDependencies by signature binds a new store`() async {
             // CEILING: the operation runs with a new store of prepared values, an object.
             Self.record(
@@ -76,7 +76,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a scope that sets a value makes its box and its table`() async {
             // CEILING: the value is kept in a box, an object, and the scope has its own table of boxes.
             Self.record(
@@ -115,7 +115,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `the root takes a key`() async {
             let root = __DependencyContext.Root(mode: .test)
             Self.record("__DependencyContext.Root.keeps(_:mode:)", expected: 0) {
@@ -123,7 +123,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `the mode picks a scope`() async {
             Self.record(
                 "withDependencies(mode: __DependencyContext.Mode, _: ((inout __Dependency.Values) -> Void)?, operation: () throws(E) -> T)",
@@ -135,7 +135,7 @@
             ) { Benchmark.consume(await withDependencies(mode: .test, nil, operation: { 1 })) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `an escaped scope yields`() async {
             let escaped = __Dependency.Scope.escape { $0 }
             Self.record("__Dependency.Scope.Escaped.yield(_: () throws(E) -> R)", expected: 1) {

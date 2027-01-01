@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -26,7 +27,7 @@ extension `Prepare Tests`.Test.Unit {
         #expect(result == "completed")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async preparation runs without error`() async {
         let result = prepareDependencies { store in
             store.set(Simple.self, value: "async-prepared")

@@ -1,4 +1,5 @@
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -6,7 +7,7 @@ import Testing
 
 #if DEBUG
     extension `Dependency Tests` {
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct `Process Root` {
 
             private static func messages(during body: () -> Void) -> [String] {

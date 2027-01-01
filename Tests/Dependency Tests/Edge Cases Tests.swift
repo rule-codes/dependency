@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -159,7 +160,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Throws preservation in async context`() async throws {
         struct AsyncError: Swift.Error, Equatable {}
 
@@ -175,7 +176,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.`Edge Case` {
 }
 
 extension `Edge Cases Tests`.`Edge Cases`.Test.Integration {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Actor with dependencies`() async {
         actor DependentActor {
             func getValue() -> Int {
@@ -193,7 +194,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Global actor isolated dependencies`() async {
         @MainActor
         struct MainActorType {
@@ -237,7 +238,7 @@ extension `Edge Cases Tests`.`Edge Cases`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Concurrent access to same dependency`() async {
         let iterations = 100
 

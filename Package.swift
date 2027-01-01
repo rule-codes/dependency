@@ -16,7 +16,8 @@ let package = Package(
         .library(name: "Dependency Test Support", targets: ["Dependency Test Support"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/ownership", branch: "main")
+        .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -38,6 +39,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Dependency"),
                 .target(name: "Dependency Test Support"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Dependency Tests"
         ),
@@ -46,6 +48,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Dependency"),
                 .target(name: "Dependency Test Support"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Dependency Conformance Tests"
         ),

@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -150,7 +151,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async scope isolation`() async {
         await withDependencies {
             $0.simple = "async-outer"
@@ -202,7 +203,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async withDependencies returns operation result`() async {
         let result = await withDependencies {
             $0.simple = "async-result"
@@ -214,7 +215,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
         #expect(result == "async-result")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async withDependencies propagates errors`() async throws {
         struct AsyncTestError: Swift.Error, Equatable {}
 
@@ -228,7 +229,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Context propagates through Task boundaries`() async {
         await withDependencies {
             $0.simple = "task-propagated"
@@ -241,7 +242,7 @@ extension `__DependencyValues Tests`.Test.Comprehensive.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Context propagates through detached tasks with continuation`() async throws {
         await withDependencies {
             $0.simple = "detached-propagated"

@@ -1,5 +1,6 @@
 import Dependency
 import Dependency_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite(.dependencies)
@@ -66,7 +67,7 @@ struct `Escaping Tests` {
         #expect(context == .preview)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A continuation is usable from an async yield`() async {
         let continuation = withDependencies {
             $0.greeting = "async captured"
@@ -94,7 +95,7 @@ struct `Escaping Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `An escaped continuation carries values into a later task`() async {
         let continuation = withDependencies {
             $0.number = 5

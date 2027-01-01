@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Dependency
@@ -13,7 +14,7 @@ extension __Dependency.Scope {
 }
 
 extension __Dependency.Scope.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Context scoped override`() async throws {
 
         let defaultAPI = Dependency.Scope.current[Fixture.API.self]
@@ -36,7 +37,7 @@ extension __Dependency.Scope.Test.Unit {
         #expect(afterResult == "Live result for 1")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Test context provides testValue`() async throws {
         try await Dependency.Scope.with(mode: .test) {
 
@@ -46,7 +47,7 @@ extension __Dependency.Scope.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Current returns default values outside scope`() async throws {
         let api = Dependency.Scope.current[Fixture.API.self]
         let result = try await api.fetch(id: 1)
@@ -81,7 +82,7 @@ extension __Dependency.Scope.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copyable Context subscript still works`() async throws {
         let api = Dependency.Scope[Fixture.API.self]
         let result = try await api.fetch(id: 1)
@@ -90,7 +91,7 @@ extension __Dependency.Scope.Test.Unit {
 }
 
 extension __Dependency.Scope.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Nested scopes override correctly`() async throws {
         try await Dependency.Scope.with { values in
             values[Fixture.API.self] = Fixture.API(
@@ -119,7 +120,7 @@ extension __Dependency.Scope.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Empty modification preserves values`() async throws {
         try await Dependency.Scope.with { _ in
 
@@ -130,7 +131,7 @@ extension __Dependency.Scope.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Test context with additional overrides`() async throws {
         try await Dependency.Scope.with(mode: .test) { values in
             values[Fixture.API.self] = Fixture.API(
@@ -146,7 +147,7 @@ extension __Dependency.Scope.Test.`Edge Case` {
 }
 
 extension __Dependency.Scope.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Values read through current respect test mode`() async throws {
         try await Dependency.Scope.with(mode: .test) {
             let api = Dependency.Scope.current[Fixture.API.self]
@@ -155,7 +156,7 @@ extension __Dependency.Scope.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A prepared value resolves through the context`() async throws {
         let prepared = Fixture.API(
             fetch: { id in "Prepared result for \(id)" },
@@ -173,7 +174,7 @@ extension __Dependency.Scope.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A scoped override wins over a prepared value`() async throws {
         let prepared = Fixture.API(
             fetch: { _ in "Prepared" },
@@ -235,7 +236,7 @@ extension __Dependency.Scope.Test.Integration {
         #expect(result == "completed")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async operation preserves context across await`() async throws {
         try await Dependency.Scope.with { values in
             values[Fixture.API.self] = Fixture.API(
@@ -321,7 +322,7 @@ extension __Dependency.Scope.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copyable and noncopyable keys coexist in same context`() async throws {
         try await Dependency.Scope.with { values in
             values[Fixture.API.self] = Fixture.API(

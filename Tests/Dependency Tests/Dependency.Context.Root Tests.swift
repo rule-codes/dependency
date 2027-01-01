@@ -1,4 +1,5 @@
 import Dependency
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -308,7 +309,7 @@ extension `Dependency Tests`.`A root keeps defaults` {
         #expect(log.all == ["live"])
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A task that a default starts can read the default`() async {
         for _ in 0..<200 {
             let reader = Self.root { __Dependency.Scope[Handed.self] }
@@ -392,7 +393,7 @@ extension `Dependency Tests`.`A root keeps defaults` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Readers at the same time evaluate a default once`() async {
         let root = __DependencyContext.Root()
         let clients = await __DependencyContext.$root.withValue(root) {
