@@ -1,10 +1,10 @@
 [
   {
     "place": "Sources/Dependency/Dependency.Diagnostics.swift testDefaultServedInLive fatal",
-    "digest": "955f773866a47345-4bf22af527b51fc5",
+    "digest": "86b9fbfb55b472d9-9af4343529fa2f29",
     "claim": "precondition",
     "reason": "A key read goes through the getter `wrappedValue` of the property wrapper `Dependency`, a key path or the subscript of `__Dependency.Values`: none of them can throw or give nothing, and the generic `K.Value` has no other right value. A key that has only a test value and is read in live mode without one set is a mistake in the program; a debug build stops there, a release build prints the message once and goes on. The exit test in `Dependency.Stops Tests.swift` holds the boundary.",
-    "writer": 11685
+    "writer": 12515
   },
   {
     "place": "Sources/Dependency/Dependency.Key.Strict.swift testValue fatal",
@@ -15,10 +15,10 @@
   },
   {
     "place": "Sources/Dependency/Dependency.Values.swift value call",
-    "digest": "3ddf19ca936f59fd",
+    "digest": "1d11bc9538d2e684",
     "claim": "precondition",
     "reason": "The call carries the condition of `testDefaultServedInLive`: a key that has only a test value needs a value set before a read in live mode. The getter `wrappedValue` and the subscripts that read a key can neither throw nor give nothing.",
-    "writer": 11685
+    "writer": 12515
   },
   {
     "place": "Sources/Dependency/Dependency.Context.Root.swift kept fatal",

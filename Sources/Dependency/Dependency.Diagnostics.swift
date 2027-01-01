@@ -18,6 +18,9 @@ extension __Dependency.Diagnostics {
 
     static func testDefaultServedInLive<K: __Dependency.Key.Test>(_ key: K.Type)
     where K.Value: Copyable & Escapable {
+        #if !DEBUG
+            guard reported.withLock({ $0.insert(ObjectIdentifier(K.self)).inserted }) else { return }
+        #endif
         let message = """
             [dependency] Test default served in live mode: key '\(K.self)' \
             (value: \(K.Value.self)) conforms only to __Dependency.Key.Test and was \
@@ -30,10 +33,7 @@ extension __Dependency.Diagnostics {
             // REASON: The README's law: a test-only key resolved in live mode traps in a debug build. A key read through a subscript has no error channel, and the trap is the point.
             fatalError(message)
         #else
-            let first = reported.withLock { $0.insert(ObjectIdentifier(K.self)).inserted }
-            if first {
-                print(message)
-            }
+            print(message)
         #endif
     }
 
