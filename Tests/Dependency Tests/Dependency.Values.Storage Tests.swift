@@ -9,7 +9,6 @@ extension __Dependency.Values {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 }
 
@@ -344,7 +343,7 @@ extension __Dependency.Values.Test.`Edge Case` {
     }
 }
 
-extension __Dependency.Values.Test.Performance {
+extension __Dependency.Values.Test.Integration {
     @Test(.hang)
     func `Subscript access`() async throws {
         let values = __Dependency.Values()

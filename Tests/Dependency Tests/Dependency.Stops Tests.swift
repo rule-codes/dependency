@@ -32,16 +32,13 @@ extension `Dependency Tests` {
                 }
             }
 
-            #if DEBUG
-                @Test(.hang)
-                func `A test only key read in live mode without an override stops a debug build`() async {
+            @Test(.hang)
+            func `A test only key read in live mode without an override stops a debug build and is named once in a release build`() async {
+                #if DEBUG
                     await #expect(processExitsWith: .failure) {
                         _ = Dependency<Never>.Context.current[Trial.self]
                     }
-                }
-            #else
-                @Test(.hang)
-                func `A test only key read in live mode without an override is named once in a release build`() async {
+                #else
                     let result = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
                         _ = Dependency<Never>.Context.current[Trial.self]
                         _ = Dependency<Never>.Context.current[Trial.self]
@@ -50,8 +47,8 @@ extension `Dependency Tests` {
                     let output = String(decoding: result?.standardOutputContent ?? [], as: UTF8.self)
 
                     #expect(output.split(separator: "Test default served in live mode: key 'Trial'").count == 2)
-                }
-            #endif
+                #endif
+            }
         #endif
     }
 }

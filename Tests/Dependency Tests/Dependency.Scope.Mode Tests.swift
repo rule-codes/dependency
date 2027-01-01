@@ -9,7 +9,6 @@ extension __Dependency.Scope {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 }
 
@@ -342,7 +341,7 @@ extension __Dependency.Scope.Test.Integration {
     }
 }
 
-extension __Dependency.Scope.Test.Performance {
+extension __Dependency.Scope.Test.Integration {
     @Test
     func `Scoped override overhead`() {
 
