@@ -20,8 +20,6 @@
         }
     }
 
-    // swift-linter:disable:next compound identifier
-    // REASON: The library finds this symbol by its C name, so the global function carries it.
     @_cdecl("dependency_test_support_process_root_write")
     public func __dependencyTestSupportProcessRootWrite() {
         `Process Root Write`.notice()

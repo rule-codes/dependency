@@ -1,8 +1,6 @@
 internal import Synchronization
 
 nonisolated(nonsending)
-    // swift-linter:disable:next compound identifier
-    // REASON: swift-dependencies' name for this entry point; this package mirrors that API.
     public func prepareDependencies<T, E: Swift.Error>(
         _ configure: (__Dependency.Preparation.Store) -> Void,
         operation: nonisolated(nonsending) () async throws(E) -> T
@@ -11,8 +9,6 @@ nonisolated(nonsending)
     try await __Dependency.Preparation.with(configure, operation: operation)
 }
 
-// swift-linter:disable:next compound identifier
-// REASON: swift-dependencies' name for this entry point; this package mirrors that API.
 public func prepareDependencies<T, E: Swift.Error>(
     _ configure: (__Dependency.Preparation.Store) -> Void,
     operation: () throws(E) -> T
@@ -20,8 +16,6 @@ public func prepareDependencies<T, E: Swift.Error>(
     try __Dependency.Preparation.with(configure, operation: operation)
 }
 
-// swift-linter:disable:next compound identifier
-// REASON: swift-dependencies' name for this entry point; this package mirrors that API.
 public func prepareDependencies<R, E: Swift.Error>(
     _ update: (inout __Dependency.Values) throws(E) -> R
 ) throws(E) -> R {

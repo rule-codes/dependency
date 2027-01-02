@@ -14,8 +14,6 @@
 
         public var isRecursive: Bool { true }
 
-        // swift-linter:disable:next compound identifier
-        // REASON: `provideScope(for:testCase:performing:)` is the requirement of Swift Testing's `TestScoping`.
         @concurrent public func provideScope(
             for test: Testing.Test,
             testCase: Testing.Test.Case?,

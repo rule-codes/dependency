@@ -1,26 +1,5 @@
 [
   {
-    "place": "Sources/Dependency/Dependency.Diagnostics.swift testDefaultServedInLive fatal",
-    "digest": "86b9fbfb55b472d9-9af4343529fa2f29",
-    "claim": "precondition",
-    "reason": "A key read goes through the getter `wrappedValue` of the property wrapper `Dependency`, a key path or the subscript of `__Dependency.Values`: none of them can throw or give nothing, and the generic `K.Value` has no other right value. A key that has only a test value and is read in live mode without one set is a mistake in the program; a debug build stops there, a release build prints the message once and goes on. The exit test in `Dependency.Stops Tests.swift` holds the boundary.",
-    "writer": 12515
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Key.Strict.swift testValue fatal",
-    "digest": "3bd64e1e486aeb34",
-    "claim": "precondition",
-    "reason": "`testValue` is a requirement of the protocol `__DependencyKeyTest` that can neither throw nor give nothing, and a strict key states that a test sets its value first. The exit test in `Dependency.Stops Tests.swift` holds the boundary.",
-    "writer": 9887
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Values.swift value call",
-    "digest": "1d11bc9538d2e684",
-    "claim": "precondition",
-    "reason": "The call carries the condition of `testDefaultServedInLive`: a key that has only a test value needs a value set before a read in live mode. The getter `wrappedValue` and the subscripts that read a key can neither throw nor give nothing.",
-    "writer": 12515
-  },
-  {
     "place": "Sources/Dependency/Mutex where Value is Sendable.swift Mutex.replace call",
     "digest": "da8227e8aa9afea9",
     "claim": "unnoticeable",

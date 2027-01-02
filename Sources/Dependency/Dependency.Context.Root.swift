@@ -121,9 +121,7 @@ extension __DependencyContext.Root {
 
             case .evaluating(let pending):
                 if Self.evaluating.contains(where: { $0.isRunning(pending) }) {
-                    // swift-linter:disable:next fatal error outside tests
-                    // REASON: a default that reads its own key has no value to give; a key read through a subscript has no error channel, and waiting for itself would never end.
-                    fatalError(
+                    __Dependency.Diagnostics.stop(
                         """
                         [dependency] The default of key '\(K.self)' in \(mode) mode reads '\(K.self)' while it is \
                         being evaluated. Set the value in a scope, or remove the read from the default.

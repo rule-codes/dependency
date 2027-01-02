@@ -10,7 +10,5 @@ public protocol __DependencyKeyTest<Value>: Sendable {
 extension __DependencyKeyTest where Value: Copyable & Escapable {
 
     @inlinable
-    // swift-linter:disable:next compound identifier
-    // REASON: the default witness of this protocol's own requirement, named beside `liveValue` and `testValue`, which `__Dependency.Key` fixes for every key in the fleet.
     public static var previewValue: Value { testValue }
 }

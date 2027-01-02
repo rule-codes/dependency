@@ -29,12 +29,14 @@ extension __Dependency.Diagnostics {
             program starts, or give the key a __Dependency.Key conformance with a liveValue.
             """
         #if DEBUG
-            // swift-linter:disable:next fatal error outside tests
-            // REASON: The README's law: a test-only key resolved in live mode traps in a debug build. A key read through a subscript has no error channel, and the trap is the point.
-            fatalError(message)
+            stop(message)
         #else
             print(message)
         #endif
+    }
+
+    static func stop(_ message: Swift.String, file: StaticString = #file, line: UInt = #line) -> Never {
+        fatalError(message, file: file, line: line)
     }
 
     static func writingRoot(_ root: __DependencyContext.Root) {
