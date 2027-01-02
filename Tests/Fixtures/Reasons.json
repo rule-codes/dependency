@@ -21,101 +21,10 @@
     "writer": 12515
   },
   {
-    "place": "Sources/Dependency/Dependency.Context.Root.swift kept fatal",
-    "digest": "3867ad749e91c886-52e5b8f984042ec4",
-    "claim": "precondition",
-    "reason": "The place is reached only when the getter `liveValue`, `previewValue` or `testValue` of a key reads the same key in the same root and the same task: requirements of `__DependencyKeyLive` and `__DependencyKeyTest` that can neither throw nor give nothing. Waiting would never end, for `Pending.made` is held by this very task. The exit test in `Dependency.Stops Tests.swift` holds the boundary.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Diagnostics.swift writingRoot unseen",
-    "digest": "acce7627bdec8944-5d1ff2c911a0263b",
-    "claim": "safe",
-    "reason": "`dlsym` takes any handle it knows and any C string, and gives `nil` for a name it does not find, which the `if let` in `writingRoot` reads. The handle is the constant `everyImage`, `RTLD_DEFAULT` on this platform, and the name is a literal.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Diagnostics.swift writingRoot unseen",
-    "digest": "7bb19d4abe2bc30d-5d1ff2c911a0263b",
-    "claim": "safe",
-    "reason": "The cast needs two types of one size: `symbol` is a raw pointer and the target a C function pointer, both one word. The `if let` in `writingRoot` keeps out `nil`, and the literal name is that of one function without arguments or result.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Values.swift unboxed unseen",
-    "digest": "1b393348bc254f28-7028f0148f52b0da",
-    "claim": "safe",
-    "reason": "The cast needs the class it names. Each table keeps a box under `ObjectIdentifier(K.self)`, or a `Slot` with it, and every writer (the setters and `set` of `Values`, `Store.set`, and `kept` of the root) puts an `Ownership.Immutable<K.Value>` of that same `K` there; `merging` moves boxes under their own key. No other code can write the tables, which are not public.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Values.swift value call",
-    "digest": "5bd8a83e5c98296f-fd1c984716406589",
-    "claim": "precondition",
-    "reason": "The call carries the condition of `kept`: the default of a key does not read that key. The closure asks the key for a requirement (`liveValue`, `previewValue` or `testValue`) that can neither throw nor give nothing.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Values.swift value call",
-    "digest": "fcfe4f2e61379042-c5a3522ac00b05e9",
-    "claim": "precondition",
-    "reason": "The call carries the condition of `kept`: the default of a key does not read that key. The closure asks the key for a requirement (`liveValue`, `previewValue` or `testValue`) that can neither throw nor give nothing.",
-    "writer": 11685
-  },
-  {
     "place": "Sources/Dependency/Mutex where Value is Sendable.swift Mutex.replace call",
     "digest": "da8227e8aa9afea9",
     "claim": "unnoticeable",
     "reason": "The switch that breaks the line, a condition around this call, keeps `dropped` alive past the lock by itself, so the broken build gives the same result for every input. With the line really gone, a release build lets go of the value under the lock and `A default that a root drops can read a dependency as it goes` hangs.",
     "writer": 9887
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Scope.swift subscript call",
-    "digest": "dfdb6abc22e727cc-73fa42ab6682d492",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default, and a key that has only a test value has a value set before a read in live mode. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Scope.swift subscript call",
-    "digest": "4eaaf0124f110b01-d77d900d8c60a912",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Values.swift subscript call",
-    "digest": "b0ecf46c464c2410-92464d8c3b52dd4a",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default, and a key that has only a test value has a value set before a read in live mode. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Scope.swift peek call",
-    "digest": "68b06906f56f42fa-da26591069ea5a2c",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.Values.swift subscript call",
-    "digest": "3b99f58a7c3dac41-60a957454b22c424",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.swift init call",
-    "digest": "f909f23668efab5f-ac28c5e88af7205f",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default, and a key that has only a test value has a value set before a read in live mode. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
-  },
-  {
-    "place": "Sources/Dependency/Dependency.swift init call",
-    "digest": "7ce116a694219116-aa5eacb8fa817571",
-    "claim": "precondition",
-    "reason": "The call carries the condition of the read below it: a key does not read itself in its own default. A subscript that a key path or the getter `wrappedValue` reads through can neither throw nor give nothing, and the default comes from a requirement of the key's protocol that cannot either.",
-    "writer": 11685
   }
 ]
